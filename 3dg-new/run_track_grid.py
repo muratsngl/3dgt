@@ -26,6 +26,9 @@ GRIDS = {
            ("B4_rel_sig10", ["link_mode=surface", "robust_c0=2.0", "sigma_link=0.01", "sigma_rot=0.2"]),
            ("B4_rel_c1", ["link_mode=surface", "robust_c0=1.0", "robust_c=1.0"]),
            ("B4_rel_link03_glob", ["link_mode=surface", "robust_c0=2.0", "lam_link=0.3", "lam_rot=0.3", "--glob"])],
+    "B5": [("B5_link01", ["lam_link=0.1", "lam_rot=0.1"]),
+           ("B5_link03_c1", ["robust_c0=1.0", "robust_c=1.0"]),
+           ("B5_link01_c1", ["lam_link=0.1", "lam_rot=0.1", "robust_c0=1.0", "robust_c=1.0"])],
 }
 
 

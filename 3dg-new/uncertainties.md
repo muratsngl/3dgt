@@ -33,6 +33,15 @@ Status: **open** = not addressed yet, **watch** = check when the relevant step r
 | 3.4 | **Constant-velocity start and wider annealing did not help** (B2). The start was not the bottleneck. | | Real data with faster motion (ANIM gallops). | watch |
 | 3.5 | **Torso twist is invisible** on capsules; the remaining torso sliding (~24 mm) is partly unrecoverable. | Sets a floor for the capsule numbers. | DFAUST/AMA. | open |
 
+## Real data (milestones C–D)
+
+| # | Point | Why it matters | When to revisit | Status |
+|---|---|---|---|---|
+| R.1 | **Sumner's archives contain a rest-pose `*-reference.obj`** (horse/camel/elephant gallop, horse/camel collapse). It sorts last; we DROP it (not an animation frame: 97e-3 mean vertex jump from the last frame). Bednarik's `anim.py` lists every .obj, so they may have kept it. | Changes frame counts (horse 49 → 48) and the pair set; pairs with the rest pose are much harder. | If our numbers are compared line by line with theirs; could run both. | watch |
+| R.2 | **Data rescaled to the capsule point spacing (13.2 mm)** before the method, predictions scaled back. Uses the input points only. | All length constants were tuned on the capsules; ANIM is 2.2× finer. Without it the horse fit had 47 Gaussians and missed the lower legs. | If a dataset has very uneven density. | watch |
+| R.3 | **Propagation along the pose graph (MST of step 1's Chamfer matrix)** instead of time order. | Gallop legs move more per frame than their thickness; similar poses one cycle apart are closer than consecutive frames (horse: 8.1 vs 15.1e-3). Horse msL2 60.7 → 30.8. Neutral on the capsules. | Non-periodic sequences (AMA). | watch |
+| R.4 | **Our pair draw** uses numpy default_rng(0) (theirs: unseeded np.random). Same distribution, different pairs. | ± a little on every number. | — | accepted |
+
 ## Method-level (from the design discussion)
 
 | # | Point | When to revisit | Status |

@@ -65,7 +65,7 @@ code { font-family: var(--mono); font-size: 13px; background: var(--accent-soft)
 
 <div class="milestones">
   <div class="ms"><span class="k">A · fit on reference frame</span><span class="pill done">met</span><span>83% samples within 5 mm, on-patch 2.66 mm</span></div>
-  <div class="ms"><span class="k">B · tracking on capsules</span><span class="pill active">in progress</span><span>drift: legs and torso twist</span></div>
+  <div class="ms"><span class="k">B · tracking on capsules</span><span class="pill done">drift fixed</span><span>22 mm vs 105 mm stay (floor 13.7)</span></div>
   <div class="ms"><span class="k">C · Bednarik protocol</span><span class="pill active">evaluator written</span><span>re-implemented from their code</span></div>
   <div class="ms"><span class="k">D · real data</span><span class="pill active">ANIM + AMA ready</span><span>DFAUST needs MPI licence</span></div>
   <div class="ms"><span class="k">E · beat the benchmark</span><span class="pill todo">not started</span><span>targets below</span></div>
@@ -81,6 +81,33 @@ code { font-family: var(--mono); font-size: 13px; background: var(--accent-soft)
     <tr><td>AMA</td><td class="num">57.12</td><td class="num">1.55</td><td class="num">82.29</td><td class="num">≈16 h</td><td>pending</td></tr>
     <tr><td>DFAUST</td><td class="num">19.81</td><td class="num">0.38</td><td class="num">96.17</td><td class="num">≈16 h</td><td>needs data</td></tr>
   </table></div>
+</section>
+
+<section class="entry" id="b4">
+  <span class="meta">B3–B4 · capsule figure · 40 frames</span>
+  <h2>Links that follow the surface halve the error</h2>
+  <p>Links are now built from a graph of the data points that keeps only edges running along the surface. An edge that jumps across
+  the 2 cm gap between the thighs points along the normal and is dropped, so left↔right limb links fall from 47 to 4. Weaker links
+  (weight 0.3) then improve correspondence and the surface requirement together.</p>
+  <div class="tablebox"><table>
+    <tr><th>Run</th><th class="num">ref→all snapped</th><th class="num">before snapping</th><th class="num">random pairs</th><th class="num">right part</th><th class="num">samples ≤5 mm, mean / min</th></tr>
+    <tr><td>nearest-centre links (B2)</td><td class="num">58.0</td><td class="num">56.7</td><td class="num">65.4</td><td class="num">0.921</td><td class="num">0.51 / 0.35</td></tr>
+    <tr><td>no links</td><td class="num">56.5</td><td class="num">55.1</td><td class="num">62.0</td><td class="num">0.923</td><td class="num">0.80 / 0.77</td></tr>
+    <tr><td>surface links</td><td class="num">25.3</td><td class="num">21.7</td><td class="num">29.4</td><td class="num">0.966</td><td class="num">0.64 / 0.55</td></tr>
+    <tr><td>surface links, weight 0.3</td><td class="num">22.2</td><td class="num">17.3</td><td class="num">26.6</td><td class="num">0.972</td><td class="num">0.79 / 0.75</td></tr>
+    <tr class="hl"><td>+ global refinement of all frames</td><td class="num">22.0</td><td class="num">17.1</td><td class="num">25.6</td><td class="num">0.972</td><td class="num">0.79 / 0.73</td></tr>
+    <tr><td>stay (nothing moves)</td><td class="num">104.8</td><td class="num">119.4</td><td class="num">102.9</td><td class="num">0.768</td><td class="num">–</td></tr>
+  </table></div>
+  <figure><div class="fig wide"><img src="img/B2_vs_B3_diag.png" alt="Sliding and off-surface error before and after surface links"></div>
+  <figcaption>Top: nearest-centre links. Bottom: surface links. Leg sliding falls from 70–100 mm to 17–29 mm; torso from 62 to 24 mm.</figcaption></figure>
+  <figure><div class="fig wide"><img src="img/B4_drift.png" alt="Error against target frame for the best run"></div>
+  <figcaption>Best run (weight 0.3 + global refinement): error against target frame, before and after snapping.</figcaption></figure>
+  <div class="two">
+    <figure><div class="fig"><img src="img/B4_motion.gif" alt="Animation of the best tracking run"></div>
+    <figcaption>Best run, all 40 frames.</figcaption></figure>
+    <figure><div class="fig"><img src="img/B4_surface.png" alt="Surface requirement per frame for the best run"></div>
+    <figcaption>Surface requirement per frame for the best run.</figcaption></figure>
+  </div>
 </section>
 
 <section class="entry" id="b3">

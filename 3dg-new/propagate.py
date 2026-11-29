@@ -48,14 +48,18 @@ class TrackConfig:
     K_nb: int = 8
     sigma_link: float = 0.005   # m
     sigma_rot: float = 0.1      # Frobenius units (~ radians for small angles)
-    lam_link: float = 1.0
-    lam_rot: float = 1.0
+    lam_link: float = 0.3       # B4: 0.3 beats 1.0 on correspondence AND surface quality
+    lam_rot: float = 0.3
     robust_c: float = 2.0       # Cauchy scale, in sigmas (relaxed stage)
-    robust_c0: float = 20.0     # Cauchy scale at the start (strict stage: almost quadratic)
+    robust_c0: float = 2.0      # Cauchy scale at the start (B3: no strict stage; 20 = old strict start)
     sigma_logs: float = 0.1     # prior on log sizes
     sigma_k: float = 10.0       # 1/m, prior on curvature
     lam_prior: float = 1.0
-    link_mode: str = "knn"      # B3: "knn" or "surface" (links only along the surface, see Links)
+    link_mode: str = "surface"  # B3: "knn" or "surface" (links only along the surface, see Links)
+    order: str = "mst"          # R2: "time" (r+1, r+2, ...; r-1, ...) or "mst": propagate along the minimum spanning tree
+                                #     of the frame-to-frame Chamfer matrix (step 1's matrix), so every frame starts from its
+                                #     most similar solved frame (one gallop cycle away instead of the previous frame).
+                                #     Only the START of each frame changes; correspondence stays direct i -> j.
     extrap: float = 0.0         # B2: start a frame from constant-velocity extrapolation of the two previous frames
                                 #     (centres 2mu1 - mu2, rotations R1 (R2^T R1)); 0 = copy the previous frame
     fit: Config = field(default_factory=Config)
@@ -169,6 +173,19 @@ def fit_frame(X_np, P_init, P_ref, links, cfg, EPS):
     return tuple(t.detach() for t in P), {k: float(v) / len(X) for k, v in T.items()}
 
 
+def frame_order(Xs, ref_frame, mode):
+    """List of (frame, start-from frame) in solving order."""
+    T = len(Xs)
+    if mode == "time":
+        return [(t, t - 1) for t in range(ref_frame + 1, T)] + [(t, t + 1) for t in range(ref_frame - 1, -1, -1)]
+    from scipy.sparse.csgraph import minimum_spanning_tree, breadth_first_order
+    from reference import distance_matrix
+    D = distance_matrix(Xs, centre=True)
+    tree = minimum_spanning_tree(D + 1e-9 * (1 - np.eye(T)))
+    order, pred = breadth_first_order(tree, ref_frame, directed=False)
+    return [(int(t), int(pred[t])) for t in order[1:]]
+
+
 @torch.no_grad()
 def extrapolate(P1, P2, a):
     """Constant-velocity guess for the next frame from the last two (P1 newer). a scales the step (1 = full)."""
@@ -202,14 +219,17 @@ def propagate(Xs, P_ref, ref_frame, cfg=None, log=print):
     EPS = G.trunc_normal(cfg.fit.S, cfg.fit.trunc, 1).to(DEV)
     Ps = [None] * len(Xs)
     Ps[ref_frame] = P_ref
-    order = list(range(ref_frame + 1, len(Xs))) + list(range(ref_frame - 1, -1, -1))
+    parent = frame_order(Xs, ref_frame, cfg.order)
     t0 = time.time()
     info = {}
-    for t in order:
-        prev = t - 1 if t > ref_frame else t + 1
-        prev2 = prev - 1 if t > ref_frame else prev + 1
+    cents = [x.mean(0) for x in Xs]
+    for t, prev in parent:
+        prev2 = prev - 1 if t > prev else prev + 1
         init = Ps[prev]
-        if cfg.extrap > 0 and 0 <= prev2 < len(Xs) and Ps[prev2] is not None:
+        if cfg.order == "mst":                                   # parent may be far in time: move to this frame's centroid
+            shift = torch.tensor(cents[t] - cents[prev], dtype=torch.float32, device=init[0].device)
+            init = (init[0] + shift,) + tuple(init[1:])
+        elif cfg.extrap > 0 and 0 <= prev2 < len(Xs) and Ps[prev2] is not None:
             init = extrapolate(Ps[prev], Ps[prev2], cfg.extrap)
         Ps[t], info[t] = fit_frame(Xs[t], init, P_ref, links, cfg, EPS)
         with torch.no_grad():

@@ -7,6 +7,35 @@ Capsule figure, reference frame 15, 3000 points, 3 mm noise unless stated. "in5m
 
 ---
 
+## 2026-11-29 · R1–R3: first real data, horse gallop, Bednarik protocol (runs/real)
+
+`run_real.py`: 2500 input points per frame drawn from the 10k samples (as their loader), step 1 → GPU fit →
+propagation → transfer of A's GT vertices into B, snapped to B's nearest GT vertex → their metrics (`bednarik_eval.py`).
+
+| run | change | m | msL2 ↓ | rank ↓ | mAUC ↑ |
+|---|---|---|---|---|---|
+| R1 | capsule settings as they are, + global refinement | 47 | 48.6 | 3.28 | 81.2 |
+| R2a | data rescaled to capsule point spacing (×2.16) | 91 | 60.7 | 4.38 | 77.1 |
+| R2b | + pose-graph (MST) propagation order | 91 | 30.8 | 1.69 | 90.2 |
+| **R3** | **rescale + MST, no global refinement** | 91 | **18.5** | **0.86** | **95.2** |
+| stay | nothing moves | – | 55.1 | 3.80 | 80.0 |
+| Bednarik | ANIM mean (ICCV Table 1) | 10 patches | 11.93 | 0.30 | 98.10 |
+
+Findings: (1) ANIM is 2.2× finer than the capsules; rescaling the data to the capsule spacing makes every tuned length
+apply (more Gaussians on thin legs). (2) Gallop legs move more per frame than their thickness; propagating along the
+minimum spanning tree of step 1's Chamfer matrix starts each frame from a similar pose one cycle away. (3) Global
+refinement's acceleration penalty fights real fast motion (18.5 without vs 30.8 with) → off by default.
+(4) The 49th "frame" was Sumner's rest pose (`*-reference.obj`), not animation → excluded (uncertainties R.1).
+Remaining error: hindquarters, tail, lower legs.
+
+---
+
+## 2026-11-29 · B4–B6: link weight and propagation order on the capsules
+Link weight 0.3 beats 1.0 on correspondence and surface (22.2 mm / 0.79 vs 25.3 / 0.64); 0.1 or a tighter robust
+scale is worse (29 mm). MST order neutral on the capsules (random pairs 25.1 vs 25.6).
+
+---
+
 ## 2026-11-29 · B3: surface-following links halve the error (runs/B/B3_*)
 
 **Diagnosis (B2, `diag_drift.py`, ground truth for scoring only).** Tracked centre error split into tangential

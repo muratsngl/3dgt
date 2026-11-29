@@ -106,8 +106,8 @@ def refine(Xs, Ps, P_ref, tcfg, gcfg=None, log=print, ref_frame=None):
         E.backward()
         opt.step()
         if it % 100 == 0:
-            log(f"global step {it:4d}: E/pt={float(E) / float(Mb.sum()):8.3f} explain/pt={float(Td['explain'].sum() / Mb.sum()):7.3f} "
-                f"place/pt={float((n_over_m * place).sum() / Mb.sum()):6.3f} acc/pt={float(acc.sum() * n_over_m.mean() / Mb.sum()):6.3f} "
+            log(f"global step {it:4d}: E/pt={float(E.detach()) / float(Mb.sum()):8.3f} explain/pt={float(Td['explain'].detach().sum() / Mb.sum()):7.3f} "
+                f"place/pt={float((n_over_m * place).detach().sum() / Mb.sum()):6.3f} acc/pt={float(acc.detach().sum() * n_over_m.mean() / Mb.sum()):6.3f} "
                 f"tau={1000 * tau:.1f} mm | {time.time() - t0:.0f}s")
     log(f"global refinement: {time.time() - t0:.0f} s")
     return [tuple(P[i][t].detach().cpu() for i in range(5)) for t in range(T)]

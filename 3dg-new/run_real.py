@@ -32,6 +32,8 @@ ap.add_argument("--fitset", nargs="*", default=[])
 ap.add_argument("--trackset", nargs="*", default=[])
 ap.add_argument("--mode", default="blend")
 ap.add_argument("--gif", action="store_true")
+ap.add_argument("--glob", action="store_true")
+ap.add_argument("--rescale", type=int, default=1)
 args = ap.parse_args()
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, "runs", "real")
@@ -59,8 +61,14 @@ D = anim_data.load(args.seq)
 verts, pts10k = D["verts"], D["pts10k"]
 T = len(verts)
 rng = np.random.default_rng(0)
-Xs = [p[rng.choice(len(p), args.n_in)] for p in pts10k]          # their loader: np.random.choice (with replacement)
-log(f"{args.seq}: {T} frames, {verts.shape[1]} vertices, {args.n_in} input points per frame")
+Xs_raw = [p[rng.choice(len(p), args.n_in)] for p in pts10k]      # their loader: np.random.choice (with replacement)
+# R2: rescale the data so its point spacing matches the capsule figure (13.2 mm), where every length constant of the method
+# was tuned; predictions are scaled back before scoring. Uses the input points only.
+from scipy.spatial import cKDTree as _T
+spacing = float(np.median([np.median(_T(x).query(x, 2)[0][:, 1]) for x in Xs_raw[:5]]))
+f = 0.0132 / spacing if args.rescale else 1.0
+Xs = [x * f for x in Xs_raw]
+log(f"{args.seq}: {T} frames, {verts.shape[1]} vertices, {args.n_in} input points per frame; spacing {spacing:.4f}, scale x{f:.2f}")
 
 t_all = time.time()
 ref, info = choose_reference(Xs)
@@ -74,14 +82,21 @@ tcfg = TrackConfig(fit=fcfg)
 parse(tcfg, args.trackset)
 t0 = time.time()
 Ps, tinfo = propagate(Xs, P_ref, ref, tcfg, log)
+if args.glob:
+    from global_refine import GlobalConfig, refine
+    Ps = refine(Xs, Ps, P_ref, tcfg, GlobalConfig(), log, ref)
 t_track = time.time() - t0
 t_method = time.time() - t_all
 log(f"method time: fit {t_fit:.0f} s + track {t_track:.0f} s = {t_method:.0f} s total (incl. reference choice)")
 
 mapper = Mapper(Xs, Ps, fcfg.bend, args.mode)
+np.savez(base + "_tracks.npz", f=f, ref=ref, bend=fcfg.bend,
+         **{f"{k}_{t}": Ps[t][i].numpy() for t in range(T) for i, k in enumerate(("mu", "d6", "log_s", "logit", "kraw"))})
+self_err = [np.linalg.norm(mapper.transfer(verts[t] * f, t, t) / f - verts[t], axis=1).mean() * 1e3 for t in (0, ref, T - 1)]
+log(f"self-transfer check (A->A, before snapping, x1e3): {np.round(self_err, 2).tolist()}")
 pairs = BE.draw_pairs(T, args.pairs, seed=0)
 res = {}
-for name, fn in (("ours", lambda a, b, Y: mapper.transfer(Y, a, b)), ("stay", lambda a, b, Y: Y)):
+for name, fn in (("ours", lambda a, b, Y: mapper.transfer(Y * f, a, b) / f), ("stay", lambda a, b, Y: Y)):
     t0 = time.time()
     s = BE.evaluate(verts, fn, pairs)
     res[name] = s
@@ -110,17 +125,18 @@ plt.tight_layout(); plt.savefig(base + "_pairs.png", dpi=85); plt.close(fig)
 c = verts[ref] - verts[ref].mean(0)
 col = (c - c.min(0)) / (c.max(0) - c.min(0))
 show = [0, T // 4, T // 2, (3 * T) // 4, T - 1]
-pc = np.argsort(np.abs(np.linalg.svd(verts[ref] - verts[ref].mean(0), full_matrices=False)[2]), 1)
-fig, ax = plt.subplots(2, len(show), figsize=(3.6 * len(show), 6.5))
+ext = verts[ref].max(0) - verts[ref].min(0)
+ax_h, ax_v = int(np.argmax(ext)), int(np.argsort(ext)[1])          # side view: longest axis horizontal
+fig, ax = plt.subplots(2, len(show), figsize=(4.6 * len(show), 5.5))
 from scipy.spatial import cKDTree
 for k, t in enumerate(show):
-    pred = mapper.transfer(verts[ref], ref, t)
+    pred = mapper.transfer(verts[ref] * f, ref, t) / f
     idx = cKDTree(verts[t]).query(pred)[1]
     err = np.linalg.norm(verts[t][idx] - verts[t], axis=1)
     V = verts[t]
-    ax[0, k].scatter(V[idx, 0], V[idx, 1], s=0.3, c=col[:, [0, 1, 2]].clip(0, 1))
+    ax[0, k].scatter(V[idx, ax_h], V[idx, ax_v], s=0.3, c=col[:, [0, 1, 2]].clip(0, 1))
     ax[0, k].set_title(f"frame {t}: colours carried from ref {ref}", fontsize=9)
-    sc = ax[1, k].scatter(V[:, 0], V[:, 1], s=0.3, c=np.clip(err, 0, 0.05), cmap="turbo", vmin=0, vmax=0.05)
+    sc = ax[1, k].scatter(V[:, ax_h], V[:, ax_v], s=0.3, c=np.clip(err, 0, 0.05), cmap="turbo", vmin=0, vmax=0.05)
     ax[1, k].set_title(f"error per vertex (mean {err.mean() * 1e3:.1f} e-3)", fontsize=9)
     for a in ax[:, k]:
         a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
@@ -132,7 +148,7 @@ if args.gif:
     m = P_ref[0].shape[0]
     pal = plt.get_cmap("hsv")(np.linspace(0, 1, m, endpoint=False))[np.random.RandomState(0).permutation(m)]
     EPS = G.trunc_normal(48, 2.0, 5) * torch.tensor([0., 1., 1.])
-    lo, hi = verts.reshape(-1, 3).min(0), verts.reshape(-1, 3).max(0)
+    lo, hi = f * verts.reshape(-1, 3).min(0), f * verts.reshape(-1, 3).max(0)
     frames = []
     for t in range(T):
         mu, d6, log_s, logit, kraw = Ps[t]

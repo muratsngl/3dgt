@@ -57,7 +57,8 @@ def sample_surface(V, F, n, rng):
 
 
 def prepare(seq, n=10000, seed=0):
-    files = sorted(glob.glob(os.path.join(ROOT, RAW[seq])))
+    files = sorted(f for f in glob.glob(os.path.join(ROOT, RAW[seq])) if "reference" not in os.path.basename(f))
+    # Sumner's archives also hold the rest pose (*-reference.obj); it is not an animation frame (uncertainties R.1)
     rng = np.random.default_rng(seed)
     verts, pts, faces = [], [], None
     for f in files:

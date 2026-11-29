@@ -1,0 +1,5 @@
+tag                      ref->all snap   cont random snap   cont  right surf5mm mean/min onpatch  secs
+B5_link01                         29.0   25.5        33.7   30.8  0.962    0.803/0.780    2.82   168
+B5_link03_c1                      29.6   25.9        32.1   29.0  0.962    0.801/0.783    2.84   168
+B5_link01_c1                      47.6   45.7        52.7   51.1  0.935    0.797/0.770    2.75   168
+wall 192 s
