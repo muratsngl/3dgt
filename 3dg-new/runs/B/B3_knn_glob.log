@@ -1,0 +1,65 @@
+fit runs/A3/A3_bend_nn_p5_GPU.npz: m=68, ref=15, bend=True; TrackConfig(steps=200, lr_mu=0.002, lr_rot=0.01, lr_s=0.01, lr_k=0.3, tau0=0.03, anneal_frac=0.6, K_nb=8, sigma_link=0.005, sigma_rot=0.1, lam_link=1.0, lam_rot=1.0, robust_c=2.0, robust_c0=20.0, sigma_logs=0.1, sigma_k=10.0, lam_prior=1.0, link_mode='knn', extrap=0.0, fit=Config(delta0=0.005, h=0.01, s0=0.003, h_thin=0.002, k_sigma=3.0, lam_stick=1.0, lam_thin=1.0, lam_cover=1.0, lam_m=40.03183783825123, count_factor=5.0, S=24, S_local=64, S_eval=128, trunc=2.0, min_pts=12, refine_steps=60, local_steps=80, max_rounds=40, max_m=400, seed=0, bend=True, stick_mode='nn', k_plane=8, delta_plane=0.003, h_plane=0.003, t_factor=2.0, thin_rel=(0.1, 0.0), stick_sheet=False))
+frame  16 (from  15): explain= -2.825 stick= 0.637 thin= 0.013 cover= 0.021 place= 0.383 turn= 0.045 prior= 0.031 | link residual median 2.5 mm | 10s
+frame  17 (from  16): explain= -2.701 stick= 0.608 thin= 0.014 cover= 0.023 place= 0.974 turn= 0.141 prior= 0.046 | link residual median 3.7 mm | 16s
+frame  18 (from  17): explain= -2.507 stick= 0.650 thin= 0.016 cover= 0.051 place= 1.427 turn= 0.303 prior= 0.062 | link residual median 4.5 mm | 21s
+frame  19 (from  18): explain= -2.183 stick= 0.774 thin= 0.013 cover= 0.082 place= 1.679 turn= 0.434 prior= 0.095 | link residual median 4.9 mm | 27s
+frame  20 (from  19): explain= -1.267 stick= 1.301 thin= 0.019 cover= 0.241 place= 2.038 turn= 0.515 prior= 0.212 | link residual median 6.8 mm | 32s
+frame  21 (from  20): explain= -1.167 stick= 1.243 thin= 0.018 cover= 0.275 place= 2.287 turn= 0.598 prior= 0.216 | link residual median 6.3 mm | 38s
+frame  22 (from  21): explain= -0.681 stick= 1.364 thin= 0.025 cover= 0.380 place= 2.458 turn= 0.764 prior= 0.325 | link residual median 8.3 mm | 43s
+frame  23 (from  22): explain= -0.511 stick= 1.563 thin= 0.021 cover= 0.414 place= 2.661 turn= 0.913 prior= 0.381 | link residual median 10.4 mm | 49s
+frame  24 (from  23): explain= -0.569 stick= 1.375 thin= 0.021 cover= 0.440 place= 3.298 turn= 0.995 prior= 0.379 | link residual median 12.6 mm | 54s
+frame  25 (from  24): explain= -0.477 stick= 1.548 thin= 0.021 cover= 0.399 place= 3.110 turn= 1.054 prior= 0.382 | link residual median 9.2 mm | 60s
+frame  26 (from  25): explain= -0.164 stick= 1.582 thin= 0.027 cover= 0.493 place= 3.376 turn= 1.285 prior= 0.492 | link residual median 13.6 mm | 65s
+frame  27 (from  26): explain= -0.523 stick= 1.566 thin= 0.023 cover= 0.408 place= 3.442 turn= 1.436 prior= 0.381 | link residual median 12.7 mm | 71s
+frame  28 (from  27): explain= -0.182 stick= 1.597 thin= 0.028 cover= 0.483 place= 3.557 turn= 1.509 prior= 0.483 | link residual median 13.2 mm | 76s
+frame  29 (from  28): explain= -0.402 stick= 1.668 thin= 0.022 cover= 0.413 place= 3.360 turn= 1.543 prior= 0.405 | link residual median 12.0 mm | 82s
+frame  30 (from  29): explain= -0.053 stick= 1.854 thin= 0.025 cover= 0.486 place= 3.320 turn= 1.491 prior= 0.481 | link residual median 11.2 mm | 87s
+frame  31 (from  30): explain= -0.225 stick= 1.672 thin= 0.025 cover= 0.425 place= 3.261 turn= 1.536 prior= 0.414 | link residual median 11.4 mm | 93s
+frame  32 (from  31): explain= -0.072 stick= 2.061 thin= 0.024 cover= 0.481 place= 2.711 turn= 1.394 prior= 0.510 | link residual median 8.1 mm | 98s
+frame  33 (from  32): explain= -0.324 stick= 1.951 thin= 0.023 cover= 0.384 place= 2.528 turn= 1.449 prior= 0.417 | link residual median 7.4 mm | 104s
+frame  34 (from  33): explain= -0.480 stick= 1.375 thin= 0.024 cover= 0.379 place= 2.657 turn= 1.377 prior= 0.364 | link residual median 6.5 mm | 109s
+frame  35 (from  34): explain= -0.861 stick= 1.241 thin= 0.020 cover= 0.332 place= 2.326 turn= 1.307 prior= 0.317 | link residual median 5.9 mm | 115s
+frame  36 (from  35): explain= -1.000 stick= 1.294 thin= 0.021 cover= 0.272 place= 2.480 turn= 1.401 prior= 0.266 | link residual median 7.2 mm | 120s
+frame  37 (from  36): explain= -1.045 stick= 1.172 thin= 0.020 cover= 0.241 place= 2.636 turn= 1.342 prior= 0.274 | link residual median 6.4 mm | 126s
+frame  38 (from  37): explain= -1.073 stick= 1.167 thin= 0.017 cover= 0.263 place= 2.623 turn= 1.244 prior= 0.266 | link residual median 7.2 mm | 131s
+frame  39 (from  38): explain= -1.148 stick= 1.138 thin= 0.017 cover= 0.260 place= 2.451 turn= 1.224 prior= 0.278 | link residual median 7.0 mm | 137s
+frame  14 (from  15): explain= -2.803 stick= 0.622 thin= 0.013 cover= 0.018 place= 0.315 turn= 0.040 prior= 0.033 | link residual median 2.4 mm | 142s
+frame  13 (from  14): explain= -2.565 stick= 0.644 thin= 0.014 cover= 0.038 place= 0.898 turn= 0.131 prior= 0.058 | link residual median 3.8 mm | 147s
+frame  12 (from  13): explain= -2.526 stick= 0.608 thin= 0.016 cover= 0.043 place= 1.381 turn= 0.267 prior= 0.066 | link residual median 4.1 mm | 153s
+frame  11 (from  12): explain= -2.277 stick= 0.688 thin= 0.016 cover= 0.071 place= 1.691 turn= 0.427 prior= 0.093 | link residual median 5.7 mm | 158s
+frame  10 (from  11): explain= -2.189 stick= 0.695 thin= 0.016 cover= 0.086 place= 1.974 turn= 0.522 prior= 0.123 | link residual median 5.5 mm | 164s
+frame   9 (from  10): explain= -1.967 stick= 0.790 thin= 0.016 cover= 0.117 place= 2.254 turn= 0.567 prior= 0.124 | link residual median 6.6 mm | 169s
+frame   8 (from   9): explain= -1.564 stick= 0.923 thin= 0.017 cover= 0.173 place= 2.290 turn= 0.655 prior= 0.176 | link residual median 6.9 mm | 175s
+frame   7 (from   8): explain= -1.577 stick= 0.860 thin= 0.021 cover= 0.190 place= 2.396 turn= 0.722 prior= 0.176 | link residual median 6.9 mm | 180s
+frame   6 (from   7): explain= -1.410 stick= 0.857 thin= 0.018 cover= 0.195 place= 2.233 turn= 0.806 prior= 0.183 | link residual median 6.7 mm | 186s
+frame   5 (from   6): explain= -1.623 stick= 0.915 thin= 0.017 cover= 0.180 place= 2.341 turn= 0.827 prior= 0.210 | link residual median 6.4 mm | 191s
+frame   4 (from   5): explain= -1.622 stick= 0.928 thin= 0.019 cover= 0.159 place= 2.015 turn= 0.826 prior= 0.170 | link residual median 5.0 mm | 197s
+frame   3 (from   4): explain= -1.822 stick= 0.843 thin= 0.017 cover= 0.125 place= 1.750 turn= 0.875 prior= 0.167 | link residual median 4.7 mm | 202s
+frame   2 (from   3): explain= -1.665 stick= 0.902 thin= 0.019 cover= 0.180 place= 1.556 turn= 0.863 prior= 0.182 | link residual median 4.0 mm | 208s
+frame   1 (from   2): explain= -2.058 stick= 0.878 thin= 0.017 cover= 0.114 place= 2.009 turn= 1.014 prior= 0.142 | link residual median 3.6 mm | 213s
+frame   0 (from   1): explain= -1.813 stick= 0.817 thin= 0.018 cover= 0.150 place= 2.259 turn= 1.062 prior= 0.170 | link residual median 5.2 mm | 220s
+propagation: 223 s
+GlobalConfig(steps=400, lr_mu=0.001, lr_rot=0.005, lr_s=0.005, lr_k=0.2, tau0=0.02, anneal_frac=0.4, sigma_acc=0.004, sigma_racc=0.05, lam_acc=1.0, robust_c=2.0)
+global step    0: E/pt=  24.568 explain/pt= -1.795 place/pt= 2.210 acc/pt=17.272 tau=20.0 mm | 0s
+global step  100: E/pt=   3.579 explain/pt= -1.628 place/pt= 2.147 acc/pt= 0.501 tau=2.8 mm | 11s
+global step  200: E/pt=   3.747 explain/pt= -1.482 place/pt= 2.269 acc/pt= 0.466 tau=0.0 mm | 22s
+global step  300: E/pt=   3.636 explain/pt= -1.533 place/pt= 2.273 acc/pt= 0.449 tau=0.0 mm | 33s
+global refinement: 38 s
+
+=== reference->all (39 pairs) ===
+ours_hard    snap mean=  54.7 med=  51.4 p90=  96.8 | cont mean=  53.2 med=  50.7 | floor= 13.7 | right-part=0.932 hit=0.54
+ours_blend   snap mean=  54.2 med=  50.9 p90=  95.8 | cont mean=  52.6 med=  49.9 | floor= 13.7 | right-part=0.933 hit=0.54
+stay         snap mean= 104.8 med=  67.9 p90= 206.7 | cont mean= 119.4 med=  75.2 | floor= 13.7 | right-part=0.766 hit=0.40
+
+=== random 500 (500 pairs) ===
+ours_hard    snap mean=  62.2 med=  58.0 p90= 109.0 | cont mean=  62.1 med=  59.0 | floor= 13.7 | right-part=0.927 hit=0.54
+ours_blend   snap mean=  61.6 med=  57.2 p90= 108.0 | cont mean=  61.3 med=  57.8 | floor= 13.7 | right-part=0.928 hit=0.54
+stay         snap mean= 102.9 med=  71.0 p90= 214.5 | cont mean= 122.9 med=  78.7 | floor= 13.7 | right-part=0.768 hit=0.40
+
+=== neighbours (78 pairs) ===
+ours_hard    snap mean=  17.6 med=  15.6 p90=  29.5 | cont mean=  11.5 med=   8.9 | floor= 13.7 | right-part=0.975 hit=0.58
+ours_blend   snap mean=  17.5 med=  15.5 p90=  29.3 | cont mean=  11.3 med=   8.8 | floor= 13.7 | right-part=0.975 hit=0.58
+stay         snap mean=  19.8 med=  17.6 p90=  34.8 | cont mean=  16.7 med=  12.3 | floor= 13.7 | right-part=0.974 hit=0.56
+
+surface requirement over frames: samples within 5 mm mean=0.537 min=0.398; on-patch mean=4.01 max=4.79 mm
+saved C:\Users\Meddah\Desktop\3DGTemporal\3dg-new\runs/B\B3_knn_glob_*

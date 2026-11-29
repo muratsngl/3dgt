@@ -75,7 +75,7 @@ if args.glob:
         setattr(gcfg, k, type(getattr(gcfg, k))(v))
     log(f"{gcfg}")
     t1 = time.time()
-    Ps = refine(seq["X"], Ps, P_ref, cfg, gcfg, log)
+    Ps = refine(seq["X"], Ps, P_ref, cfg, gcfg, log, ref)
     secs += time.time() - t1
 
 # ------------------------------------------------------------------ correspondence scores

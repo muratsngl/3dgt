@@ -1,0 +1,151 @@
+<title>Surfel Tracking Notebook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column of lab entries, newest first; wide figures scroll inside their own frame. */
+:root {
+  --bg: #f5f7f8; --panel: #ffffff; --fg: #14202a; --muted: #5a6b78; --line: #d6dee4;
+  --accent: #0b6e8a; --accent-soft: #e2f0f4; --good: #1f7a4d; --warn: #a86400; --bad: #b3261e;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f161b; --panel: #172128; --fg: #e3eaef; --muted: #93a4b1; --line: #2a3843;
+  --accent: #5cc3dd; --accent-soft: #15323c; --good: #5bc48d; --warn: #e0a54a; --bad: #ef7b72; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f161b; --panel: #172128; --fg: #e3eaef; --muted: #93a4b1; --line: #2a3843;
+  --accent: #5cc3dd; --accent-soft: #15323c; --good: #5bc48d; --warn: #e0a54a; --bad: #ef7b72; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: grid; gap: 6px; margin-bottom: 22px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 4vw, 36px); margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 21px; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 500; font-size: 16px; margin: 0; }
+p { margin: 0; max-width: 72ch; }
+.lede { color: var(--muted); max-width: 75ch; }
+.milestones { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 18px 0 30px; }
+.ms { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; min-width: 0; }
+.ms .k { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.pill { justify-self: start; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; }
+.done { color: var(--good); } .active { color: var(--accent); } .todo { color: var(--muted); } .blocked { color: var(--warn); }
+section.entry { display: grid; gap: 14px; padding: 24px 0; border-top: 1px solid var(--line); }
+.meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 500; color: var(--muted); font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; }
+tr:last-child td { border-bottom: 0; }
+tr.hl td { background: var(--accent-soft); }
+figure { margin: 0; display: grid; gap: 6px; }
+.fig { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.fig img { display: block; max-width: 100%; height: auto; }
+.fig.wide img { max-width: none; width: 1050px; }
+figcaption { font-size: 13px; color: var(--muted); max-width: 80ch; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.two > * { min-width: 0; }
+ul { margin: 0; padding-left: 20px; max-width: 75ch; } li { margin: 2px 0; }
+code { font-family: var(--mono); font-size: 13px; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+.target td:first-child { font-weight: 500; }
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">3dgt · surfel Gaussians vs Bednarik et al., ICCV 2021</span>
+  <h1>Surfel Tracking Notebook</h1>
+  <p class="lede">Goal: thin, bent Gaussian surface elements with a fixed identity, tracked through a sequence of independently
+  sampled point clouds, giving dense correspondence between any two frames. Success means lower msL2 and rank and higher mAUC
+  than Bednarik et al. on ANIM, AMA and DFAUST under their protocol, while Gaussian samples still land on the surface.
+  Newest entries first. Updated by the autonomous loop on the RTX 5070 Ti machine.</p>
+</header>
+
+<div class="milestones">
+  <div class="ms"><span class="k">A · fit on reference frame</span><span class="pill done">met</span><span>83% samples within 5 mm, on-patch 2.66 mm</span></div>
+  <div class="ms"><span class="k">B · tracking on capsules</span><span class="pill active">in progress</span><span>drift: legs and torso twist</span></div>
+  <div class="ms"><span class="k">C · Bednarik protocol</span><span class="pill active">evaluator written</span><span>re-implemented from their code</span></div>
+  <div class="ms"><span class="k">D · real data</span><span class="pill active">ANIM + AMA ready</span><span>DFAUST needs MPI licence</span></div>
+  <div class="ms"><span class="k">E · beat the benchmark</span><span class="pill todo">not started</span><span>targets below</span></div>
+</div>
+
+<section class="entry">
+  <h2>Targets to beat</h2>
+  <p>Bednarik et al. Table 1 (ICCV). msL2 is a mean Euclidean distance ×10³ (their code takes the square root), rank is ×100,
+  mAUC is PCK on squared distance over [0, 0.02] ×100. Predictions are snapped to the nearest ground-truth vertex of the target frame.</p>
+  <div class="tablebox"><table class="target">
+    <tr><th>Dataset</th><th class="num">msL2 ↓</th><th class="num">rank ↓</th><th class="num">mAUC ↑</th><th class="num">their time / seq</th><th>ours</th></tr>
+    <tr><td>ANIM</td><td class="num">11.93</td><td class="num">0.30</td><td class="num">98.10</td><td class="num">≈16 h</td><td>pending</td></tr>
+    <tr><td>AMA</td><td class="num">57.12</td><td class="num">1.55</td><td class="num">82.29</td><td class="num">≈16 h</td><td>pending</td></tr>
+    <tr><td>DFAUST</td><td class="num">19.81</td><td class="num">0.38</td><td class="num">96.17</td><td class="num">≈16 h</td><td>needs data</td></tr>
+  </table></div>
+</section>
+
+<section class="entry" id="b3">
+  <span class="meta">B2 + diagnosis · capsule figure · 40 frames</span>
+  <h2>Why tracking drifts: sliding, and links between the legs</h2>
+  <p>Starting each frame from a constant-velocity guess and widening the annealing changed nothing (all variants 58–60 mm), so
+  the start was not the problem. A ground-truth diagnosis (scoring only) splits each tracked centre's error into sliding along
+  the surface and leaving the surface, per body part.</p>
+  <ul>
+    <li><b>Torso, 62 mm, sliding:</b> the torso only twists about its own axis (±12°). On a rotationally symmetric capsule
+    that motion is invisible to any geometric method, so most of this error cannot be recovered here.</li>
+    <li><b>Legs, 70–100 mm sliding plus 35–45 mm off-surface:</b> the thighs are about 2 cm apart. Nearest-neighbour links
+    join left-leg and right-leg Gaussians (47 such links), and the legs swing in antiphase, so the links hold both legs near the reference pose.</li>
+  </ul>
+  <p>Next (running): links that follow the surface. Edges of a data-point graph that jump across a gap point along the normal
+  and are dropped; Gaussians are linked only through along-surface edges. Left↔right limb links fall from 47 to 4. Also
+  running: global refinement of all frames together with an acceleration penalty.</p>
+  <div class="tablebox"><table>
+    <tr><th>Run (A3 fit, 68 Gaussians)</th><th class="num">ref→all snapped</th><th class="num">random pairs snapped</th><th class="num">right part</th><th class="num">samples ≤5 mm, mean / min</th></tr>
+    <tr><td>base</td><td class="num">58.0</td><td class="num">65.4</td><td class="num">0.921</td><td class="num">0.51 / 0.35</td></tr>
+    <tr><td>annealing τ₀ 8 cm</td><td class="num">58.5</td><td class="num">66.0</td><td class="num">0.920</td><td class="num">0.51 / 0.35</td></tr>
+    <tr><td>constant-velocity start</td><td class="num">59.0</td><td class="num">66.1</td><td class="num">0.929</td><td class="num">0.53 / 0.41</td></tr>
+    <tr><td>both + 400 steps</td><td class="num">59.4</td><td class="num">66.7</td><td class="num">0.930</td><td class="num">0.55 / 0.42</td></tr>
+    <tr><td>stay (nothing moves)</td><td class="num">104.8</td><td class="num">102.9</td><td class="num">0.768</td><td class="num">–</td></tr>
+  </table></div>
+  <figure><div class="fig wide"><img src="img/B2_base_diag.png" alt="Tracked centre error split into tangential and normal parts, per frame and per body part"></div>
+  <figcaption>Left: median centre error over frames (reference = 15). Middle: per body part, frames at least 10 away from the reference. Right: sliding per part over time; legs fail after frame 20.</figcaption></figure>
+</section>
+
+<section class="entry">
+  <span class="meta">B1 · steps 3–5 · capsule figure</span>
+  <h2>First propagation and correspondence</h2>
+  <p>Frame-by-frame propagation from the reference with annealed likelihood, ARAP-style neighbour links and size/curvature
+  priors. A point is described in its Gaussian's own units in frame i and read back from the same Gaussian in frame j, never chained.
+  Reference→all snapped error 53.6 mm against 104.8 mm for doing nothing (floor 13.7 mm), but the error grows with distance from the reference.</p>
+  <figure><div class="fig wide"><img src="img/B1_first_drift.png" alt="Snapped and continuous error against target frame"></div>
+  <figcaption>Error against target frame for ours (hard and blended) and for "stay". The floor is the nearest-data-point limit.</figcaption></figure>
+  <div class="two">
+    <figure><div class="fig"><img src="img/B1_first_motion.gif" alt="Animation of tracked Gaussians over the capsule figure"></div>
+    <figcaption>Tracked Gaussians (sheet samples, one colour per Gaussian) over the data, front and side.</figcaption></figure>
+    <figure><div class="fig"><img src="img/B1_first_surface.png" alt="Surface requirement per frame"></div>
+    <figcaption>Surface requirement per frame: share of samples within 5 mm drops away from the reference.</figcaption></figure>
+  </div>
+</section>
+
+<section class="entry">
+  <span class="meta">A1–A3 · step 2 · reference frame 15</span>
+  <h2>Surface elements that stay on the surface</h2>
+  <p>Three changes took samples within 5 mm of the true surface from 42% to 83%:</p>
+  <ul>
+    <li><b>Bent surfels:</b> a paraboloid middle sheet with three curvatures. The shear has unit Jacobian, so the density stays normalised, and own units still work for correspondence.</li>
+    <li><b>Curvature cap:</b> the sheet turns at most about 1 rad over 2σ, so coarse Gaussians cannot fold around the body.</li>
+    <li><b>Coarse-to-fine thinness:</b> large Gaussians may first be up to 10% of their length thick; the strict 3 mm rule starts when no split pays off.
+    Before this, the thinness term (~300 nats per point) decided coarse splits by how fast each side got thin.</li>
+  </ul>
+  <div class="tablebox"><table>
+    <tr><th>Fit</th><th class="num">Gaussians</th><th class="num">on-patch (best ≈2.4 mm)</th><th class="num">samples ≤5 mm</th><th class="num">time</th></tr>
+    <tr><td>flat, old default</td><td class="num">65</td><td class="num">4.50</td><td class="num">0.42</td><td class="num">107 s CPU</td></tr>
+    <tr><td>flat, plane stick-out, price 5</td><td class="num">95</td><td class="num">3.18</td><td class="num">0.71</td><td class="num">146 s CPU</td></tr>
+    <tr><td>bent, capped, price 5</td><td class="num">81</td><td class="num">2.56</td><td class="num">0.73</td><td class="num">174 s CPU</td></tr>
+    <tr class="hl"><td>bent + coarse-to-fine (new default)</td><td class="num">68</td><td class="num">2.66</td><td class="num">0.83</td><td class="num">25 s GPU</td></tr>
+  </table></div>
+  <figure><div class="fig wide"><img src="img/compare_A3.png" alt="Gaussian samples coloured by distance to the true surface for five fits"></div>
+  <figcaption>Gaussian samples coloured by distance to the true surface (blue on the surface, red more than 2 cm off).</figcaption></figure>
+  <figure><div class="fig wide"><img src="img/A3_bend_nn_p5_GPU.png" alt="Detail of the default fit"></div>
+  <figcaption>Default fit in detail: assignment, samples from front and side, a left-arm cross-section, distance histograms, sizes and the split history.</figcaption></figure>
+</section>
+</div>

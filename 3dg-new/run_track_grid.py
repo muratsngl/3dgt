@@ -16,13 +16,24 @@ GRIDS = {
            ("B2_extrap", ["extrap=1.0"]),
            ("B2_extrap_tau8", ["extrap=1.0", "tau0=0.08"]),
            ("B2_extrap_tau8_s400", ["extrap=1.0", "tau0=0.08", "steps=400"])],
+    "B3": [("B3_surface", ["link_mode=surface"]),
+           ("B3_surface_glob", ["link_mode=surface", "--glob"]),
+           ("B3_surface_relaxed", ["link_mode=surface", "robust_c0=2.0"]),
+           ("B3_knn_glob", ["--glob"]),
+           ("B3_nolinks", ["lam_link=0.0", "lam_rot=0.0"])],
+    "B4": [("B4_rel_glob", ["link_mode=surface", "robust_c0=2.0", "--glob"]),
+           ("B4_rel_link03", ["link_mode=surface", "robust_c0=2.0", "lam_link=0.3", "lam_rot=0.3"]),
+           ("B4_rel_sig10", ["link_mode=surface", "robust_c0=2.0", "sigma_link=0.01", "sigma_rot=0.2"]),
+           ("B4_rel_c1", ["link_mode=surface", "robust_c0=1.0", "robust_c=1.0"]),
+           ("B4_rel_link03_glob", ["link_mode=surface", "robust_c0=2.0", "lam_link=0.3", "lam_rot=0.3", "--glob"])],
 }
 
 
 def main(name):
     t0 = time.time()
     procs = [(tag, subprocess.Popen([PY, os.path.join(here, "test_step3.py"), "--fit", FIT, "--tag", tag, "--threads", "4",
-                                     "--gif", "--set"] + sets, cwd=here, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                     "--gif"] + (["--glob"] if "--glob" in sets else []) + ["--set"]
+                                    + [x for x in sets if x != "--glob"], cwd=here, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                     text=True)) for tag, sets in GRIDS[name]]
     lines = [f"{'tag':24s} {'ref->all snap':>13s} {'cont':>6s} {'random snap':>11s} {'cont':>6s} {'right':>6s} "
              f"{'surf5mm mean/min':>16s} {'onpatch':>7s} {'secs':>5s}"]

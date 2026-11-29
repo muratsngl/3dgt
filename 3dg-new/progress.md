@@ -7,6 +7,36 @@ Capsule figure, reference frame 15, 3000 points, 3 mm noise unless stated. "in5m
 
 ---
 
+## 2026-11-29 · B3: surface-following links halve the error (runs/B/B3_*)
+
+**Diagnosis (B2, `diag_drift.py`, ground truth for scoring only).** Tracked centre error split into tangential
+(sliding) and normal (off surface), per body part. Legs: 70–100 mm sliding + 35–45 mm off surface; torso 62 mm sliding.
+The torso only twists about its own axis (invisible on a capsule). The legs: the thighs are ~2 cm apart, so the
+Euclidean K-nearest-centre links join left and right leg (47 left↔right limb links), and the legs swing in antiphase:
+the links hold both legs near the reference pose. Constant-velocity starts and wider annealing (B2) changed nothing.
+
+**Fix: `link_mode="surface"`.** Data-point kNN graph (k = 8) at the reference frame; an edge is kept only if it runs
+along the surface (offset from each end's PCA tangent plane < 0.5 × edge length; an edge across a gap points along
+the normal). Gaussians are linked when ≥ 2 kept edges join their points. Left↔right limb links 47 → 4; 206 links,
+degree 3–10. Data only.
+
+| run | ref→all snapped | cont | random snapped | right part | samples ≤5 mm mean/min |
+|---|---|---|---|---|---|
+| kNN links (B2 base) | 58.0 | 56.7 | 65.4 | 0.921 | 0.51 / 0.35 |
+| surface links | 28.7 | 25.8 | 33.6 | 0.962 | 0.62 / 0.50 |
+| **surface links, no strict phase (c0 = c = 2)** | **25.3** | **21.7** | **29.4** | 0.966 | 0.64 / 0.55 |
+| surface + global refinement (step 6) | 26.7 | 23.5 | 31.2 | 0.964 | 0.63 / 0.54 |
+| kNN + global refinement | 54.2 | 52.6 | 61.6 | 0.928 | 0.54 / 0.40 |
+| no links | 56.5 | 55.1 | 62.0 | 0.923 | **0.80 / 0.77** |
+| stay | 104.8 | 119.4 | 102.9 | 0.768 | – |
+
+Per part after the fix (far frames, tangential): legs 17–29 mm (was 70–100), torso 24 (was 62).
+**Open:** links cost surface quality (0.80 without links vs 0.64 with): some Gaussians at shoulders/armpits are
+pulled into odd orientations. → B4 (link weight / width / robust scale).
+Global refinement (`global_refine.py`, all 40 frames in one GPU batch, acceleration penalty) adds ~2 mm; 40 s.
+
+---
+
 ## 2026-11-29 · B1: first propagation + correspondence (runs/B/B1_first_*)
 
 Steps 3–5 implemented (`propagate.py`): frame-by-frame from the reference, annealed likelihood (τ 30 mm → 0),

@@ -55,6 +55,7 @@ class TrackConfig:
     sigma_logs: float = 0.1     # prior on log sizes
     sigma_k: float = 10.0       # 1/m, prior on curvature
     lam_prior: float = 1.0
+    link_mode: str = "knn"      # B3: "knn" or "surface" (links only along the surface, see Links)
     extrap: float = 0.0         # B2: start a frame from constant-velocity extrapolation of the two previous frames
                                 #     (centres 2mu1 - mu2, rotations R1 (R2^T R1)); 0 = copy the previous frame
     fit: Config = field(default_factory=Config)
@@ -66,11 +67,52 @@ def cauchy(x, c):
 
 
 class Links:
-    def __init__(self, P_ref, K):
+    """Neighbour links from the reference frame.
+    mode 'knn'    : K nearest centres (Euclidean).
+    mode 'surface': B3. Links follow the surface: a data-point graph (k nearest points) keeps only edges that run ALONG
+                    the surface (offset from each end's tangent plane < max_ratio x edge length; an edge jumping across a
+                    gap between two limbs points along the normal, ratio ~1). Gaussians k and j are linked when at least
+                    min_edges such edges join a point of k to a point of j. Neighbour lists are padded (mask w)."""
+
+    def __init__(self, P_ref, K, X_ref=None, mode="knn", k_graph=8, max_ratio=0.5, min_edges=2):
         mu, d6 = P_ref[0], P_ref[1]
+        dev = mu.device
         R = G.rot6d_to_matrix(d6)
-        _, nb = cKDTree(mu.cpu().numpy()).query(mu.cpu().numpy(), K + 1)
-        self.nb = torch.tensor(nb[:, 1:], dtype=torch.long, device=mu.device)            # (m,K)
+        m = len(mu)
+        if mode == "knn":
+            _, nb = cKDTree(mu.cpu().numpy()).query(mu.cpu().numpy(), K + 1)
+            nb = nb[:, 1:]
+            w = np.ones(nb.shape, np.float32)
+        else:
+            Xn = np.asarray(X_ref)
+            a = G.assign(torch.tensor(Xn, dtype=torch.float32), tuple(t.cpu() for t in P_ref)).numpy()
+            _, nbp = cKDTree(Xn).query(Xn, k_graph + 1)
+            C = Xn[nbp].mean(1)
+            Q = Xn[nbp] - C[:, None]
+            _, V = np.linalg.eigh(np.einsum("nki,nkj->nij", Q, Q))
+            nrm = V[:, :, 0]
+            i = np.repeat(np.arange(len(Xn)), k_graph)
+            j = nbp[:, 1:].reshape(-1)
+            e = Xn[j] - Xn[i]
+            L = np.linalg.norm(e, axis=1) + 1e-12
+            ok = (np.abs((e * nrm[i]).sum(1)) / L < max_ratio) & (np.abs((e * nrm[j]).sum(1)) / L < max_ratio)
+            A = np.zeros((m, m), np.int64)
+            np.add.at(A, (a[i[ok]], a[j[ok]]), 1)
+            A = A + A.T
+            np.fill_diagonal(A, 0)
+            lists = [np.where(A[k] >= min_edges)[0] for k in range(m)]
+            self.n_dropped = int((~ok).sum())
+            Kmax = max(1, max(len(l) for l in lists))
+            nb = np.zeros((m, Kmax), np.int64)
+            w = np.zeros((m, Kmax), np.float32)
+            for k, l in enumerate(lists):
+                if len(l) == 0:                                   # isolated: fall back to its nearest centre
+                    l = cKDTree(mu.cpu().numpy()).query(mu[k].cpu().numpy(), 2)[1][1:]
+                nb[k, :len(l)] = l
+                w[k, :len(l)] = 1
+        self.nb = torch.tensor(nb, dtype=torch.long, device=dev)
+        self.w = torch.tensor(w, device=dev)
+        self.wn = self.w / self.w.sum(1, keepdim=True)               # each Gaussian's links average to 1
         self.c = torch.einsum("mji,mkj->mki", R, mu[self.nb] - mu[:, None])               # (m,K,3) R_k^T (mu_j - mu_k)
         self.Rrel = torch.einsum("mji,mkjl->mkil", R, R[self.nb])                         # (m,K,3,3) R_k^T R_j
 
@@ -79,11 +121,11 @@ class Links:
         place = cauchy((r ** 2).sum(-1) / cfg.sigma_link ** 2, c_rob)
         Rrel = torch.einsum("mji,mkjl->mkil", R, R[self.nb])
         turn = cauchy(((Rrel - self.Rrel) ** 2).sum((-1, -2)) / cfg.sigma_rot ** 2, c_rob)
-        return cfg.lam_link * place.mean(1).sum(), cfg.lam_rot * turn.mean(1).sum()
+        return cfg.lam_link * (place * self.wn).sum(), cfg.lam_rot * (turn * self.wn).sum()
 
     def residuals(self, mu, R):
         r = torch.einsum("mji,mkj->mki", R, mu[self.nb] - mu[:, None]) - self.c
-        return r.norm(dim=-1)
+        return r.norm(dim=-1)[self.w > 0]
 
 
 def frame_energy(X, P, P_ref, links, cfg, EPS, ref, tau, c_rob, n_over_m):
@@ -152,7 +194,11 @@ def propagate(Xs, P_ref, ref_frame, cfg=None, log=print):
     cfg = cfg or TrackConfig()
     cfg.fit._rho = 0.0                                             # strict thinness while tracking
     P_ref = tuple(t.detach().clone().to(DEV) for t in P_ref)
-    links = Links(P_ref, cfg.K_nb)
+    links = Links(P_ref, cfg.K_nb, Xs[ref_frame], cfg.link_mode)
+    if cfg.link_mode == "surface":
+        deg = (links.w > 0).sum(1).float()
+        log(f"surface links: {int(deg.sum()) // 2} links, degree mean {float(deg.mean()):.1f} min {int(deg.min())} max "
+            f"{int(deg.max())}; data edges dropped as off-surface: {links.n_dropped}")
     EPS = G.trunc_normal(cfg.fit.S, cfg.fit.trunc, 1).to(DEV)
     Ps = [None] * len(Xs)
     Ps[ref_frame] = P_ref

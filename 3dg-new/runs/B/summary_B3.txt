@@ -1,0 +1,7 @@
+tag                      ref->all snap   cont random snap   cont  right surf5mm mean/min onpatch  secs
+B3_surface                        28.7   25.8        33.6   31.7  0.962    0.621/0.496    3.56   219
+B3_surface_glob                   26.7   23.5        31.2   28.6  0.964    0.633/0.539    3.61   257
+B3_surface_relaxed                25.3   21.7        29.4   26.7  0.966    0.643/0.548    3.48   217
+B3_knn_glob                       54.2   52.6        61.6   61.3  0.928    0.537/0.398    4.01   261
+B3_nolinks                        56.5   55.1        62.0   60.8  0.923    0.797/0.770    2.73   219
+wall 285 s

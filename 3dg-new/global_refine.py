@@ -60,13 +60,13 @@ def links_b(links, mu, R, tcfg, c_rob):
     """Link costs for every frame: mu (T,m,3), R (T,m,3,3) -> (T,)"""
     nb = links.nb
     r = torch.einsum("tmji,tmkj->tmki", R, mu[:, nb] - mu[:, :, None]) - links.c[None]
-    place = cauchy((r ** 2).sum(-1) / tcfg.sigma_link ** 2, c_rob).mean(-1).sum(-1)
+    place = (cauchy((r ** 2).sum(-1) / tcfg.sigma_link ** 2, c_rob) * links.wn[None]).sum((-1, -2))
     Rrel = torch.einsum("tmji,tmkjl->tmkil", R, R[:, nb])
-    turn = cauchy(((Rrel - links.Rrel[None]) ** 2).sum((-1, -2)) / tcfg.sigma_rot ** 2, c_rob).mean(-1).sum(-1)
+    turn = (cauchy(((Rrel - links.Rrel[None]) ** 2).sum((-1, -2)) / tcfg.sigma_rot ** 2, c_rob) * links.wn[None]).sum((-1, -2))
     return tcfg.lam_link * place, tcfg.lam_rot * turn
 
 
-def refine(Xs, Ps, P_ref, tcfg, gcfg=None, log=print):
+def refine(Xs, Ps, P_ref, tcfg, gcfg=None, log=print, ref_frame=None):
     gcfg = gcfg or GlobalConfig()
     fc = tcfg.fit
     fc._rho = 0.0
@@ -74,7 +74,7 @@ def refine(Xs, Ps, P_ref, tcfg, gcfg=None, log=print):
     Xb, Mb = FG.pad(Xs, DEV)
     surf = BatchedSurface(Xb, Mb, fc)
     P_ref = tuple(t.to(DEV) for t in P_ref)
-    links = Links(P_ref, tcfg.K_nb)
+    links = Links(P_ref, tcfg.K_nb, Xs[ref_frame] if ref_frame is not None else None, tcfg.link_mode)
     EPS = G.trunc_normal(fc.S, fc.trunc, 1).to(DEV)
     P = tuple(torch.stack([p[i] for p in Ps]).to(DEV).requires_grad_(True) for i in range(5))
     groups = [{"params": [P[0]], "lr": gcfg.lr_mu}, {"params": [P[1]], "lr": gcfg.lr_rot}, {"params": [P[2]], "lr": gcfg.lr_s}]

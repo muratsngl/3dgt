@@ -23,6 +23,16 @@ Status: **open** = not addressed yet, **watch** = check when the relevant step r
 | 0.3 | **Capsules are rigid.** No skin stretch or clothing. | The test is easier than real data, especially for "shape can change". | DFAUST / AMA. | open |
 | 0.4 | **Neighbouring frames are almost trivial** at full frame rate ("stay" is within ~6 mm of the floor). | Real differences only show on far-apart pairs. | Always read the reference→all and random-pair results first. | watch |
 
+## Steps 3–6 — propagation, links, correspondence, global refinement
+
+| # | Point | Why it matters | When to revisit | Status |
+|---|---|---|---|---|
+| 3.1 | **Links follow the surface (B3).** Data kNN graph, edges kept if offset from the tangent plane < 0.5 × length; Gaussians linked with ≥ 2 edges. | Euclidean links joined the two legs and blocked antiphase motion (error 58 → 25 mm when fixed). Threshold 0.5 and k = 8 are guesses; limbs that TOUCH in the reference frame (closer than the noise) would still be joined. | On ANIM/AMA (legs/arms touching in the reference pose). | watch |
+| 3.2 | **Links cost surface quality.** No links: 80% of samples within 5 mm over all frames; with links 64%. | The surface requirement is non-negotiable. | B4: weaker/wider/more robust links. | open |
+| 3.3 | **Strict-first links hurt** (c0 = 20 → 2 vs 2 throughout: 28.7 vs 25.3 mm). The handoff's "strict first, then relaxed" did not help in this form. | | If drift returns on real data. | watch |
+| 3.4 | **Constant-velocity start and wider annealing did not help** (B2). The start was not the bottleneck. | | Real data with faster motion (ANIM gallops). | watch |
+| 3.5 | **Torso twist is invisible** on capsules; the remaining torso sliding (~24 mm) is partly unrecoverable. | Sets a floor for the capsule numbers. | DFAUST/AMA. | open |
+
 ## Method-level (from the design discussion)
 
 | # | Point | When to revisit | Status |
