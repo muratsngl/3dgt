@@ -1,0 +1,188 @@
+"""Steps 3-5: carry the reference-frame Gaussians through the sequence, keep neighbours together, and map points
+between any two frames through the Gaussians (never chained).
+
+Step 3, propagation. Frames are visited outward from the reference frame (r+1, r+2, ... then r-1, r-2, ...). Each
+frame starts from the solution of the frame next to it (towards the reference) and is fitted with the step-2 error
+(explain + stick_out + thin + cover; the count and the mixture weights stay fixed) plus the terms below.
+  Annealing: during the first part of the steps every size is inflated as sqrt(s^2 + tau^2) inside 'explain', with tau
+  decaying from tau0 to 0. A 3 mm-thin Gaussian only "sees" data a few mm along its normal; the inflated one sees
+  data within ~tau, so it can follow motion of a few centimetres between frames (as in Coherent Point Drift).
+
+Step 4, neighbour links (fixed list from the reference frame, K nearest centres):
+  place : neighbour j's centre, expressed in Gaussian k's own axes, stays where it was in the reference frame:
+          r_kj = R_k^T (mu_j - mu_k) - c_kj        (c_kj from the reference frame), length scale sigma_link
+  turn  : the relative rotation R_k^T R_j stays as in the reference frame (Frobenius distance), scale sigma_rot.
+          This also pins the spin of nearly round Gaussians about their normal.
+  Both use a robust (Cauchy) cost, so links between neighbours that really move differently (across a joint,
+  between two limbs that touched in the reference frame) weaken instead of pulling. "Strict first, then relaxed":
+  the robust scale starts large (links act almost quadratically) and shrinks to robust_c.
+  Weighting: a Gaussian's links together count as much as its share of the points (n / m).
+Priors: log sizes and curvatures stay near their reference values (shape may change, but as little as possible).
+
+Step 5, correspondence: a frame-i point is described in its Gaussian's own units in frame i and read back out of the
+same Gaussian in frame j; then snapped to the nearest frame-j data point. Mode 'hard' uses the most likely Gaussian;
+mode 'blend' averages the read-back positions of the top-3 Gaussians weighted by their posterior in frame i.
+No ground truth is used here.
+"""
+import time
+from dataclasses import dataclass, field
+import numpy as np
+import torch
+from scipy.spatial import cKDTree
+import gaussians as G
+from fit_reference import Config, DataSurface
+import fit_gpu as FG
+
+DEV = FG.DEV
+
+
+@dataclass
+class TrackConfig:
+    steps: int = 200
+    lr_mu: float = 2e-3
+    lr_rot: float = 1e-2
+    lr_s: float = 1e-2
+    lr_k: float = 0.3
+    tau0: float = 0.03          # m, start of the annealing
+    anneal_frac: float = 0.6    # share of the steps over which tau decays to 0
+    K_nb: int = 8
+    sigma_link: float = 0.005   # m
+    sigma_rot: float = 0.1      # Frobenius units (~ radians for small angles)
+    lam_link: float = 1.0
+    lam_rot: float = 1.0
+    robust_c: float = 2.0       # Cauchy scale, in sigmas (relaxed stage)
+    robust_c0: float = 20.0     # Cauchy scale at the start (strict stage: almost quadratic)
+    sigma_logs: float = 0.1     # prior on log sizes
+    sigma_k: float = 10.0       # 1/m, prior on curvature
+    lam_prior: float = 1.0
+    fit: Config = field(default_factory=Config)
+
+
+def cauchy(x, c):
+    """Robust cost of a squared, normalised residual x: 0.5 c^2 log(1 + x / c^2) (~0.5 x for small x)."""
+    return 0.5 * c ** 2 * torch.log1p(x / c ** 2)
+
+
+class Links:
+    def __init__(self, P_ref, K):
+        mu, d6 = P_ref[0], P_ref[1]
+        R = G.rot6d_to_matrix(d6)
+        _, nb = cKDTree(mu.cpu().numpy()).query(mu.cpu().numpy(), K + 1)
+        self.nb = torch.tensor(nb[:, 1:], dtype=torch.long, device=mu.device)            # (m,K)
+        self.c = torch.einsum("mji,mkj->mki", R, mu[self.nb] - mu[:, None])               # (m,K,3) R_k^T (mu_j - mu_k)
+        self.Rrel = torch.einsum("mji,mkjl->mkil", R, R[self.nb])                         # (m,K,3,3) R_k^T R_j
+
+    def cost(self, mu, R, cfg, c_rob):
+        r = torch.einsum("mji,mkj->mki", R, mu[self.nb] - mu[:, None]) - self.c
+        place = cauchy((r ** 2).sum(-1) / cfg.sigma_link ** 2, c_rob)
+        Rrel = torch.einsum("mji,mkjl->mkil", R, R[self.nb])
+        turn = cauchy(((Rrel - self.Rrel) ** 2).sum((-1, -2)) / cfg.sigma_rot ** 2, c_rob)
+        return cfg.lam_link * place.mean(1).sum(), cfg.lam_rot * turn.mean(1).sum()
+
+    def residuals(self, mu, R):
+        r = torch.einsum("mji,mkj->mki", R, mu[self.nb] - mu[:, None]) - self.c
+        return r.norm(dim=-1)
+
+
+def frame_energy(X, P, P_ref, links, cfg, EPS, ref, tau, c_rob, n_over_m):
+    """X (n,3) on the device, P a set of m Gaussians (no batch dim). Data terms come from fit_gpu.terms_b (B = 1),
+    with the annealed explain when tau > 0."""
+    fc = cfg.fit
+    M = torch.ones(1, len(X), device=X.device)
+    T = {k: v[0] for k, v in FG.terms_b(X[None], M, tuple(t[None] for t in P), fc, EPS, ref, tau).items()}
+    mu, d6, log_s, _, kraw = P
+    R = G.rot6d_to_matrix(d6)
+    place, turn = links.cost(mu, R, cfg, c_rob)
+    prior = (((log_s - P_ref[2]) ** 2).sum() / (2 * cfg.sigma_logs ** 2)
+             + (((G.curv(kraw, G.sizes(log_s)) - G.curv(P_ref[4], G.sizes(P_ref[2]))) ** 2).sum() / (2 * cfg.sigma_k ** 2)
+                if fc.bend else 0.0))
+    T.update(place=n_over_m * place, turn=n_over_m * turn, prior=cfg.lam_prior * n_over_m * prior)
+    return T
+
+
+def fit_frame(X_np, P_init, P_ref, links, cfg, EPS):
+    X = torch.tensor(X_np, dtype=torch.float32, device=P_init[0].device)
+    ref = DataSurface(X, cfg.fit)
+    P = tuple(t.detach().clone().requires_grad_(True) for t in P_init)
+    groups = [{"params": [P[0]], "lr": cfg.lr_mu}, {"params": [P[1]], "lr": cfg.lr_rot},
+              {"params": [P[2]], "lr": cfg.lr_s}]
+    if cfg.fit.bend:
+        groups.append({"params": [P[4]], "lr": cfg.lr_k})
+    opt = torch.optim.Adam(groups)
+    n_over_m = len(X) / len(P[0])
+    n_anneal = int(cfg.anneal_frac * cfg.steps)
+    for it in range(cfg.steps):
+        f = min(it / max(n_anneal, 1), 1.0)
+        tau = cfg.tau0 * (1 - f) ** 2 if it < n_anneal else 0.0
+        c_rob = cfg.robust_c0 * (cfg.robust_c / cfg.robust_c0) ** f           # strict -> relaxed
+        opt.zero_grad()
+        T = frame_energy(X, P, P_ref, links, cfg, EPS, ref, tau, c_rob, n_over_m)
+        E = FG.total_b(T, cfg.fit) + T["place"] + T["turn"] + T["prior"]
+        E.backward()
+        opt.step()
+    with torch.no_grad():
+        T = frame_energy(X, P, P_ref, links, cfg, EPS, ref, 0.0, cfg.robust_c, n_over_m)
+    return tuple(t.detach() for t in P), {k: float(v) / len(X) for k, v in T.items()}
+
+
+def propagate(Xs, P_ref, ref_frame, cfg=None, log=print):
+    """Xs: list of (n_t,3) arrays. P_ref: Gaussians fitted on frame ref_frame. Returns list of per-frame Gaussian sets."""
+    cfg = cfg or TrackConfig()
+    cfg.fit._rho = 0.0                                             # strict thinness while tracking
+    P_ref = tuple(t.detach().clone().to(DEV) for t in P_ref)
+    links = Links(P_ref, cfg.K_nb)
+    EPS = G.trunc_normal(cfg.fit.S, cfg.fit.trunc, 1).to(DEV)
+    Ps = [None] * len(Xs)
+    Ps[ref_frame] = P_ref
+    order = list(range(ref_frame + 1, len(Xs))) + list(range(ref_frame - 1, -1, -1))
+    t0 = time.time()
+    info = {}
+    for t in order:
+        prev = t - 1 if t > ref_frame else t + 1
+        Ps[t], info[t] = fit_frame(Xs[t], Ps[prev], P_ref, links, cfg, EPS)
+        with torch.no_grad():
+            lr = links.residuals(Ps[t][0], G.rot6d_to_matrix(Ps[t][1]))
+        info[t]["link_res_mm"] = float(1000 * lr.median())
+        log(f"frame {t:3d} (from {prev:3d}): explain={info[t]['explain']:7.3f} stick={info[t]['stick']:6.3f} "
+            f"thin={info[t]['thin']:6.3f} cover={info[t]['cover']:6.3f} place={info[t]['place']:6.3f} "
+            f"turn={info[t]['turn']:6.3f} prior={info[t]['prior']:6.3f} | link residual median "
+            f"{info[t]['link_res_mm']:.1f} mm | {time.time() - t0:.0f}s")
+    return [tuple(t.cpu() for t in P) for P in Ps], info
+
+
+# ------------------------------------------------------------------ step 5: correspondence
+class Mapper:
+    def __init__(self, Xs, Ps, bend, mode="hard", topk=3):
+        self.Xs, self.Ps, self.bend, self.mode, self.topk = Xs, Ps, bend, mode, topk
+        self.trees = [cKDTree(x) for x in Xs]
+
+    def _geom(self, t):
+        mu, d6, log_s, logit, kraw = self.Ps[t]
+        s = G.sizes(log_s)
+        return mu, G.rot6d_to_matrix(d6), s, logit, (G.curv(kraw, s) if self.bend else None)
+
+    @torch.no_grad()
+    def transfer(self, Y, i, j):
+        """Positions Y (n,3) in frame i -> predicted positions in frame j (no snapping)."""
+        Y = torch.tensor(Y, dtype=torch.float32)
+        mu_i, R_i, s_i, logit, k_i = self._geom(i)
+        mu_j, R_j, s_j, _, k_j = self._geom(j)
+        ld = G.log_density(Y, mu_i, R_i, s_i, logit, k_i)                     # (n,m)
+        kk = 1 if self.mode == "hard" else self.topk
+        top = ld.topk(kk, dim=1)
+        w = torch.softmax(top.values, 1)                                        # (n,kk)
+        out = torch.zeros_like(Y)
+        U = G.own_units(Y, mu_i, R_i, s_i, k_i)                                 # (n,m,3)
+        for c in range(kk):
+            g = top.indices[:, c]
+            u = U[torch.arange(len(Y)), g]                                      # own units in frame i
+            l = u * s_j[g]
+            if k_j is not None:
+                l = torch.stack([l[:, 0] + G.bend_height(l[:, 1], l[:, 2], k_j[g]), l[:, 1], l[:, 2]], -1)
+            x = mu_j[g] + torch.einsum("njk,nk->nj", R_j[g], l)
+            out += w[:, c:c + 1] * x
+        return out.numpy()
+
+    def __call__(self, i, j):
+        pred = self.transfer(self.Xs[i], i, j)
+        return self.trees[j].query(pred)[1], pred

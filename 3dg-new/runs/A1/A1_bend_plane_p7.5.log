@@ -1,0 +1,25 @@
+reference frame 15; Config(delta0=0.005, h=0.01, s0=0.003, h_thin=0.002, k_sigma=3.0, lam_stick=1.0, lam_thin=1.0, lam_cover=1.0, lam_m=None, count_factor=7.5, S=24, S_local=64, S_eval=128, trunc=2.0, min_pts=12, refine_steps=60, local_steps=80, max_rounds=40, max_m=400, seed=0, bend=True, stick_mode='plane', k_plane=8, delta_plane=0.003, h_plane=0.003, t_factor=2.0)
+round  0: m=  1 | per point: explain=  2.295 stick_out=59.292 thin=307.690 cover= 0.823 | within 3 sigma=0.640 median thinnest size=52.6 mm | 1s
+          tried 1 splits, accepted 0; best gains [-33228]
+stopped: no split pays off at m=1
+{
+ "m": 1,
+ "on_patch_mean": 106.55664825439453,
+ "on_patch_median": 77.4853744506836,
+ "on_patch_p90": 240.44432067871094,
+ "on_patch_max": 603.0859985351562,
+ "in3sigma_assigned": 0.640333354473114,
+ "in3sigma_any": 0.640333354473114,
+ "samples_in5mm": 0.09375,
+ "samples_mean": 44.89071428524179,
+ "samples_p90": 94.5156670715524,
+ "samples_max": 221.13360543054856,
+ "thin_median": 52.61370086669922,
+ "thin_p90": 52.61370086669922,
+ "large_median": 325.558837890625,
+ "large_max": 325.558837890625,
+ "curv_median": 3.5073132514953613,
+ "seconds": 2.066012382507324,
+ "stop": "no split pays off",
+ "tag": "A1_bend_plane_p7.5"
+}

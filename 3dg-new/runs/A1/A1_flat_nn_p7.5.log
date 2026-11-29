@@ -1,0 +1,43 @@
+reference frame 15; Config(delta0=0.005, h=0.01, s0=0.003, h_thin=0.002, k_sigma=3.0, lam_stick=1.0, lam_thin=1.0, lam_cover=1.0, lam_m=None, count_factor=7.5, S=24, S_local=64, S_eval=128, trunc=2.0, min_pts=12, refine_steps=60, local_steps=80, max_rounds=40, max_m=400, seed=0, bend=False, stick_mode='nn', k_plane=8, delta_plane=0.003, h_plane=0.003, t_factor=2.0)
+round  0: m=  1 | per point: explain=  2.201 stick_out=13.047 thin=303.910 cover= 0.729 | within 3 sigma=0.704 median thinnest size=52.3 mm | 1s
+          tried 1 splits, accepted 1; best gains [123643]
+round  1: m=  2 | per point: explain= 11.625 stick_out= 4.333 thin=15.333 cover= 5.066 | within 3 sigma=0.282 median thinnest size=13.7 mm | 2s
+          tried 2 splits, accepted 2; best gains [27174, 13942]
+round  2: m=  4 | per point: explain=  6.299 stick_out= 3.429 thin= 6.673 cover= 2.083 | within 3 sigma=0.333 median thinnest size=9.5 mm | 4s
+          tried 4 splits, accepted 4; best gains [9277, 8588, 6178, 3849]
+round  3: m=  8 | per point: explain=  2.596 stick_out= 2.331 thin= 3.097 cover= 0.768 | within 3 sigma=0.477 median thinnest size=7.9 mm | 6s
+          tried 8 splits, accepted 8; best gains [8122, 2494, 1725, 1342, 1069, 1055]
+round  4: m= 16 | per point: explain=  0.678 stick_out= 1.705 thin= 1.401 cover= 0.253 | within 3 sigma=0.643 median thinnest size=6.1 mm | 11s
+          tried 16 splits, accepted 15; best gains [6328, 1855, 951, 921, 338, 325]
+round  5: m= 31 | per point: explain= -0.799 stick_out= 0.945 thin= 0.574 cover= 0.092 | within 3 sigma=0.773 median thinnest size=5.0 mm | 19s
+          tried 29 splits, accepted 23; best gains [309, 293, 256, 240, 200, 177]
+round  6: m= 54 | per point: explain= -1.865 stick_out= 0.642 thin= 0.192 cover= 0.020 | within 3 sigma=0.898 median thinnest size=4.1 mm | 33s
+          tried 49 splits, accepted 16; best gains [125, 89, 85, 84, 80, 78]
+round  7: m= 70 | per point: explain= -2.386 stick_out= 0.476 thin= 0.102 cover= 0.008 | within 3 sigma=0.933 median thinnest size=3.7 mm | 59s
+          tried 50 splits, accepted 3; best gains [47, 41, 4, -7, -11, -12]
+round  8: m= 73 | per point: explain= -2.466 stick_out= 0.444 thin= 0.089 cover= 0.006 | within 3 sigma=0.940 median thinnest size=3.6 mm | 82s
+          tried 50 splits, accepted 3; best gains [64, 8, 7, -3, -8, -13]
+round  9: m= 76 | per point: explain= -2.566 stick_out= 0.409 thin= 0.078 cover= 0.006 | within 3 sigma=0.940 median thinnest size=3.6 mm | 101s
+          tried 46 splits, accepted 0; best gains [0, -5, -6, -8, -23, -24]
+stopped: no split pays off at m=76
+{
+ "m": 76,
+ "on_patch_mean": 3.7851979732513428,
+ "on_patch_median": 3.1692252159118652,
+ "on_patch_p90": 7.663276672363281,
+ "on_patch_max": 19.068599700927734,
+ "in3sigma_assigned": 0.9403333067893982,
+ "in3sigma_any": 0.9453333616256714,
+ "samples_in5mm": 0.5138774671052632,
+ "samples_mean": 7.730690750507377,
+ "samples_p90": 18.093080688428728,
+ "samples_max": 122.88921959422063,
+ "thin_median": 3.63219952583313,
+ "thin_p90": 4.375473976135254,
+ "large_median": 92.24859619140625,
+ "large_max": 246.78582763671875,
+ "curv_median": 0.0,
+ "seconds": 119.61728858947754,
+ "stop": "no split pays off",
+ "tag": "A1_flat_nn_p7.5"
+}
