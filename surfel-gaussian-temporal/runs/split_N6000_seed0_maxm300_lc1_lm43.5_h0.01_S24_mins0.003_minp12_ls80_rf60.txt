@@ -1,0 +1,33 @@
+run: split_N6000_seed0_maxm300_lc1_lm43.5_h0.01_S24_mins0.003_minp12_ls80_rf60
+all arguments: {'seed': 0, 'n_pts': 6000, 'max_m': 300, 'rounds': 40, 'lam_cov': 1.0, 'lam_m': 43.49757374105096, 'h': 0.01, 'S': 24, 'min_s': 0.003, 'min_pts': 12, 'local_steps': 80, 'refine_steps': 60} 
+
+N=6000 points, lam_m=43.5 nats per Gaussian, lam_cov=1.0, h=0.01 m, scale floor=0.003 m
+
+round  0: m=  1  nll/pt=  1.587  cov/pt= 27.784  loss= 176272.9 | samples->surface mean=57.1 mm p95=135.1 mm in5mm=0.06 | surface covered within 1cm=0.162 | purity=0.403 NMI=nan integrity=1.000
+         tried 1 splits, accepted 1 (best gain 64400.3 nats, worst accepted 64400.3)
+round  1: m=  2  nll/pt=  1.792  cov/pt=  8.045  loss=  59107.5 | samples->surface mean=30.2 mm p95=80.0 mm in5mm=0.11 | surface covered within 1cm=0.197 | purity=0.403 NMI=0.368 integrity=0.965
+         tried 2 splits, accepted 2 (best gain 32594.3 nats, worst accepted 2865.4)
+round  2: m=  4  nll/pt=  1.814  cov/pt=  5.879  loss=  46333.2 | samples->surface mean=26.0 mm p95=63.6 mm in5mm=0.12 | surface covered within 1cm=0.216 | purity=0.485 NMI=0.519 integrity=0.907
+         tried 4 splits, accepted 3 (best gain 7357.7 nats, worst accepted 4231.7)
+round  3: m=  7  nll/pt=  0.453  cov/pt=  4.347  loss=  29102.7 | samples->surface mean=22.5 mm p95=54.7 mm in5mm=0.14 | surface covered within 1cm=0.258 | purity=0.574 NMI=0.561 integrity=0.759
+         tried 7 splits, accepted 7 (best gain 6800.1 nats, worst accepted 217.3)
+round  4: m= 14  nll/pt= -0.519  cov/pt=  2.722  loss=  13823.9 | samples->surface mean=16.6 mm p95=44.0 mm in5mm=0.21 | surface covered within 1cm=0.310 | purity=0.664 NMI=0.595 integrity=0.622
+         tried 14 splits, accepted 13 (best gain 2274.5 nats, worst accepted 18.3)
+round  5: m= 27  nll/pt= -1.455  cov/pt=  1.666  loss=   2442.3 | samples->surface mean=10.5 mm p95=34.3 mm in5mm=0.37 | surface covered within 1cm=0.404 | purity=0.799 NMI=0.609 integrity=0.518
+         tried 27 splits, accepted 19 (best gain 434.7 nats, worst accepted 7.8)
+round  6: m= 46  nll/pt= -1.980  cov/pt=  1.296  loss=  -2108.4 | samples->surface mean=8.6 mm p95=28.5 mm in5mm=0.47 | surface covered within 1cm=0.511 | purity=0.847 NMI=0.605 integrity=0.412
+         tried 45 splits, accepted 31 (best gain 404.8 nats, worst accepted 1.5)
+round  7: m= 77  nll/pt= -2.546  cov/pt=  0.963  loss=  -6149.1 | samples->surface mean=6.6 mm p95=20.7 mm in5mm=0.55 | surface covered within 1cm=0.608 | purity=0.905 NMI=0.603 integrity=0.236
+         tried 75 splits, accepted 28 (best gain 237.2 nats, worst accepted 0.6)
+round  8: m=105  nll/pt= -2.916  cov/pt=  0.797  loss=  -8145.6 | samples->surface mean=5.2 mm p95=15.7 mm in5mm=0.64 | surface covered within 1cm=0.688 | purity=0.929 NMI=0.606 integrity=0.230
+         tried 84 splits, accepted 10 (best gain 312.7 nats, worst accepted 5.5)
+round  9: m=115  nll/pt= -3.087  cov/pt=  0.732  loss=  -9125.4 | samples->surface mean=4.7 mm p95=13.4 mm in5mm=0.66 | surface covered within 1cm=0.726 | purity=0.930 NMI=0.598 integrity=0.169
+         tried 96 splits, accepted 6 (best gain 68.3 nats, worst accepted 2.2)
+round 10: m=121  nll/pt= -3.183  cov/pt=  0.685  loss=  -9723.3 | samples->surface mean=4.3 mm p95=11.7 mm in5mm=0.69 | surface covered within 1cm=0.756 | purity=0.944 NMI=0.604 integrity=0.154
+         tried 98 splits, accepted 1 (best gain 9.2 nats, worst accepted 9.2)
+round 11: m=122  nll/pt= -3.205  cov/pt=  0.678  loss=  -9857.2 | samples->surface mean=4.3 mm p95=11.7 mm in5mm=0.69 | surface covered within 1cm=0.760 | purity=0.942 NMI=0.602 integrity=0.151
+         tried 90 splits, accepted 2 (best gain 10.3 nats, worst accepted 5.8)
+round 12: m=124  nll/pt= -3.229  cov/pt=  0.667  loss=  -9979.0 | samples->surface mean=4.1 mm p95=11.1 mm in5mm=0.71 | surface covered within 1cm=0.758 | purity=0.944 NMI=0.602 integrity=0.148
+         tried 91 splits, accepted 0
+saved /Users/Academy/Documents/3DGS-Temporal/surfel-gaussian-temporal/runs/split_N6000_seed0_maxm300_lc1_lm43.5_h0.01_S24_mins0.003_minp12_ls80_rf60.png
+saved /Users/Academy/Documents/3DGS-Temporal/surfel-gaussian-temporal/runs/split_N6000_seed0_maxm300_lc1_lm43.5_h0.01_S24_mins0.003_minp12_ls80_rf60.txt

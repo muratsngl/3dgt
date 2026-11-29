@@ -1,0 +1,10 @@
+name: 3DGS-Temporal
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - matplotlib
+  - pytorch        # CPU/MPS build on Apple silicon; we start on CPU
+  - pip

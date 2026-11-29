@@ -1,0 +1,39 @@
+run: st_N1500_s0_sw8_mx14_lc1_S12_tr2_h0.01_mp12_ls0.05_lm0.01_f10
+all arguments: {'seed': 0, 'n_pts': 1500, 'T': 40, 'stride': 4, 'm_switch': 8, 'max_m': 14, 'rounds_a': 6, 'rounds_b': 2, 'lam_cov': 1.0, 'lam_m': 36.566101935451506, 'lam_m_pool': 48.07902740042174, 'h': 0.01, 'S': 12, 'trunc': 2.0, 'delta': 0.005, 'min_s': 0.003, 'min_pts': 12, 'local_steps': 10, 'refine_steps': 10, 'b_steps': 3, 'joint_rounds': 2, 'joint_steps': 3, 'offsets': [1, 2], 'lam_cross': 1.0, 'lam_smooth': 0.05, 'lam_move': 0.01, 'lam_move_fw': 0.01, 'eps': 0.5, 'rho': 2.0, 'sk_iters': 20, 'sigma_fw': 0.12, 'fw_rounds': 1, 'fw_steps': 3, 'lr_mu_fw': 0.01, 'lr_rot_fw': 0.02, 'lr_mu': 0.003, 'lr_rot': 0.01}
+No point identity is used in any loss; ground truth (parts, rest positions, true surface) is used for scoring and pictures only.
+
+10 frames [0, 4, 8, 12, 16, 20, 24, 28, 32, 36], N=1500 points each; samples truncated at 2.0 sigma, error bound delta=5 mm
+
+=== phase A: split on frame 0 only ===
+A round  0: m=  1 nll/pt= -0.04 cov/pt=  8.19 | sample->surface mean=68.9 mm p99=213.6 max=235.1 | within bound=0.04 inside2s=0.782 inside3s=0.945 | purity=0.393 mixed=1.00 | rest-drift med=nan mm p90=nan mm
+         tried 1 splits, accepted 0
+
+=== switch at m=1: warm start through all frames, then joint optimisation ===
+  forward frame  1: nll=  0.020 cross=  0.983 move=  0.911 matched-mass=1.30
+  forward frame  2: nll=  0.158 cross=  0.890 move=  0.542 matched-mass=1.33
+  forward frame  3: nll= -0.032 cross=  0.882 move=  0.443 matched-mass=1.31
+  forward frame  4: nll= -0.244 cross=  0.937 move=  0.833 matched-mass=1.30
+  forward frame  5: nll= -0.249 cross=  0.989 move=  0.464 matched-mass=1.29
+  forward frame  6: nll= -0.061 cross=  0.978 move=  0.648 matched-mass=1.29
+  forward frame  7: nll=  0.126 cross=  0.901 move=  0.647 matched-mass=1.32
+  forward frame  8: nll=  0.070 cross=  0.878 move=  0.218 matched-mass=1.32
+  forward frame  9: nll= -0.070 cross=  0.960 move=  0.431 matched-mass=1.28
+  switch joint sigma=0.100  nll=-0.029 cov=13.151 cross= 1.034 smooth= 0.485 move= 0.559 matched-mass=1.20
+  switch joint sigma=0.030  nll=-0.006 cov= 9.950 cross= 1.115 smooth= 1.170 move= 0.703 matched-mass=0.67
+B round  0: m=  1 nll/pt= -0.05 cov/pt=  8.65 | sample->surface mean=72.4 mm p99=237.2 max=249.3 | within bound=0.05 inside2s=0.766 inside3s=0.935 | purity=0.404 mixed=1.00 | rest-drift med=17 mm p90=18 mm
+
+=== phase B: split on pooled points of all frames ===
+         tried 1 pooled splits, accepted 0
+
+=== final, every frame ===
+  frame  0: sample->surface mean=77.4 mm p99=237.2 max=249.3 within bound=0.05 inside2s=0.766 purity=0.393 mixed=1.00
+  frame  4: sample->surface mean=73.4 mm p99=256.1 max=273.8 within bound=0.05 inside2s=0.767 purity=0.406 mixed=1.00 rest-drift med=8 mm p90=8 mm
+  frame  8: sample->surface mean=73.8 mm p99=263.4 max=284.9 within bound=0.02 inside2s=0.754 purity=0.403 mixed=1.00 rest-drift med=7 mm p90=7 mm
+  frame 12: sample->surface mean=71.4 mm p99=265.6 max=267.4 within bound=0.04 inside2s=0.783 purity=0.403 mixed=1.00 rest-drift med=18 mm p90=18 mm
+  frame 16: sample->surface mean=65.6 mm p99=198.4 max=225.8 within bound=0.03 inside2s=0.851 purity=0.388 mixed=1.00 rest-drift med=28 mm p90=28 mm
+  frame 20: sample->surface mean=67.7 mm p99=225.8 max=235.5 within bound=0.05 inside2s=0.845 purity=0.395 mixed=1.00 rest-drift med=15 mm p90=15 mm
+  frame 24: sample->surface mean=74.0 mm p99=210.5 max=250.8 within bound=0.01 inside2s=0.796 purity=0.404 mixed=1.00 rest-drift med=16 mm p90=16 mm
+  frame 28: sample->surface mean=79.6 mm p99=205.5 max=271.8 within bound=0.03 inside2s=0.722 purity=0.395 mixed=1.00 rest-drift med=8 mm p90=8 mm
+  frame 32: sample->surface mean=75.9 mm p99=217.1 max=228.1 within bound=0.03 inside2s=0.735 purity=0.413 mixed=1.00 rest-drift med=13 mm p90=13 mm
+  frame 36: sample->surface mean=72.2 mm p99=207.3 max=213.7 within bound=0.06 inside2s=0.801 purity=0.423 mixed=1.00 rest-drift med=18 mm p90=18 mm
+saved /Users/Academy/Documents/3DGS-Temporal/surfel-gaussian-temporal/runs/st_N1500_s0_sw8_mx14_lc1_S12_tr2_h0.01_mp12_ls0.05_lm0.01_f10_*.gif / _frames.png / _curves.png and /Users/Academy/Documents/3DGS-Temporal/surfel-gaussian-temporal/runs/st_N1500_s0_sw8_mx14_lc1_S12_tr2_h0.01_mp12_ls0.05_lm0.01_f10.txt

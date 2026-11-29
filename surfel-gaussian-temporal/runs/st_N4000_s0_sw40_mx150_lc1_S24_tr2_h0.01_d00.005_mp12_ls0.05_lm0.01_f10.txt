@@ -1,0 +1,75 @@
+run: st_N4000_s0_sw40_mx150_lc1_S24_tr2_h0.01_d00.005_mp12_ls0.05_lm0.01_f10
+all arguments: {'seed': 0, 'n_pts': 4000, 'T': 40, 'stride': 4, 'm_switch': 40, 'max_m': 150, 'rounds_a': 30, 'rounds_b': 20, 'lam_cov': 1.0, 'lam_m': 41.47024820051014, 'lam_m_pool': 52.983173665480365, 'h': 0.01, 'S': 24, 'S_local': 64, 'trunc': 2.0, 'delta': 0.005, 'delta0': 0.005, 'min_s': 0.003, 'min_pts': 12, 'local_steps': 80, 'refine_steps': 60, 'b_steps': 20, 'joint_rounds': 6, 'joint_steps': 20, 'offsets': [1, 2], 'lam_cross': 1.0, 'lam_smooth': 0.05, 'lam_move': 0.01, 'lam_move_fw': 0.01, 'eps': 0.5, 'rho': 2.0, 'sk_iters': 20, 'sigma_fw': 0.12, 'fw_rounds': 3, 'fw_steps': 25, 'lr_mu_fw': 0.01, 'lr_rot_fw': 0.02, 'lr_mu': 0.003, 'lr_rot': 0.01}
+No point identity is used in any loss; ground truth (parts, rest positions, true surface) is used for scoring and pictures only.
+
+10 frames [0, 4, 8, 12, 16, 20, 24, 28, 32, 36], N=4000 points each; samples truncated at 2.0 sigma, error bound delta=5 mm
+
+=== phase A: split on frame 0 only ===
+A round  0: m=  1 nll/pt=  0.24 cov/pt=  6.69 | sample->surface mean=54.9 mm p99=155.1 max=163.4 | within bound=0.05 inside2s=0.614 inside3s=0.843 | purity=0.399 mixed=1.00 | rest-drift med=nan mm p90=nan mm
+         tried 1 splits, accepted 1 (best gain 45107.7)  gains(nats)=[45108]
+A round  1: m=  2 nll/pt=  0.43 cov/pt=  2.01 | sample->surface mean=39.8 mm p99=135.9 max=163.8 | within bound=0.05 inside2s=0.501 inside3s=0.826 | purity=0.404 mixed=1.00 | rest-drift med=nan mm p90=nan mm
+         tried 2 splits, accepted 2 (best gain 6131.9)  gains(nats)=[6132, 650]
+A round  2: m=  4 nll/pt=  0.06 cov/pt=  2.11 | sample->surface mean=31.1 mm p99=113.0 max=152.8 | within bound=0.11 inside2s=0.584 inside3s=0.877 | purity=0.486 mixed=0.75 | rest-drift med=nan mm p90=nan mm
+         tried 4 splits, accepted 3 (best gain 12992.8)  gains(nats)=[12993, 2243, 323, -38]
+A round  3: m=  7 nll/pt= -0.31 cov/pt=  1.11 | sample->surface mean=24.3 mm p99=94.6 max=125.0 | within bound=0.15 inside2s=0.532 inside3s=0.860 | purity=0.543 mixed=0.71 | rest-drift med=nan mm p90=nan mm
+         tried 7 splits, accepted 7 (best gain 3889.0)  gains(nats)=[3889, 1388, 1210, 1002, 460, 160, 115]
+A round  4: m= 14 nll/pt= -1.27 cov/pt=  0.78 | sample->surface mean=17.1 mm p99=70.6 max=106.6 | within bound=0.24 inside2s=0.654 inside3s=0.949 | purity=0.601 mixed=0.71 | rest-drift med=nan mm p90=nan mm
+         tried 14 splits, accepted 11 (best gain 704.4)  gains(nats)=[704, 690, 312, 149, 140, 85, 41, 38]
+A round  5: m= 25 nll/pt= -1.72 cov/pt=  0.62 | sample->surface mean=13.0 mm p99=57.9 max=94.8 | within bound=0.31 inside2s=0.786 inside3s=0.981 | purity=0.744 mixed=0.56 | rest-drift med=nan mm p90=nan mm
+         tried 25 splits, accepted 12 (best gain 804.4)  gains(nats)=[804, 268, 147, 71, 66, 53, 49, 26]
+A round  6: m= 37 nll/pt= -1.98 cov/pt=  0.51 | sample->surface mean=10.7 mm p99=47.7 max=71.0 | within bound=0.35 inside2s=0.739 inside3s=0.970 | purity=0.773 mixed=0.49 | rest-drift med=nan mm p90=nan mm
+         tried 37 splits, accepted 3 (best gain 160.6)  gains(nats)=[161, 137, 97, 80, 52, 45, 24, 21]
+A round  7: m= 40 nll/pt= -2.06 cov/pt=  0.47 | sample->surface mean=10.1 mm p99=46.0 max=72.4 | within bound=0.37 inside2s=0.699 inside3s=0.958 | purity=0.797 mixed=0.45 | rest-drift med=nan mm p90=nan mm
+
+=== switch at m=40: warm start through all frames, then joint optimisation ===
+  forward frame  1: nll= -2.046 cross=  0.601 move=  6.310 matched-mass=1.42
+  forward frame  2: nll= -2.017 cross=  0.580 move=  4.027 matched-mass=1.42
+  forward frame  3: nll= -2.083 cross=  0.565 move=  5.010 matched-mass=1.43
+  forward frame  4: nll= -2.020 cross=  0.587 move=  5.306 matched-mass=1.42
+  forward frame  5: nll= -2.003 cross=  0.595 move=  7.330 matched-mass=1.42
+  forward frame  6: nll= -2.006 cross=  0.615 move=  7.331 matched-mass=1.41
+  forward frame  7: nll= -2.014 cross=  0.575 move=  5.278 matched-mass=1.41
+  forward frame  8: nll= -2.077 cross=  0.567 move=  4.975 matched-mass=1.43
+  forward frame  9: nll= -2.100 cross=  0.576 move=  6.079 matched-mass=1.43
+  switch joint sigma=0.100  nll=-2.037 cov= 1.502 cross= 0.695 smooth= 3.985 move= 5.069 matched-mass=1.37
+  switch joint sigma=0.079  nll=-2.059 cov= 0.862 cross= 0.682 smooth= 3.586 move= 4.981 matched-mass=1.30
+  switch joint sigma=0.062  nll=-2.080 cov= 0.674 cross= 0.691 smooth= 3.511 move= 5.012 matched-mass=1.23
+  switch joint sigma=0.049  nll=-2.096 cov= 0.607 cross= 0.709 smooth= 3.501 move= 5.055 matched-mass=1.16
+  switch joint sigma=0.038  nll=-2.110 cov= 0.582 cross= 0.735 smooth= 3.521 move= 5.086 matched-mass=1.08
+  switch joint sigma=0.030  nll=-2.119 cov= 0.570 cross= 0.775 smooth= 3.540 move= 5.114 matched-mass=1.00
+B round  0: m= 40 nll/pt= -2.13 cov/pt=  0.53 | sample->surface mean=10.0 mm p99=48.7 max=73.6 | within bound=0.37 inside2s=0.712 inside3s=0.968 | purity=0.836 mixed=0.46 | rest-drift med=59 mm p90=155 mm
+
+=== phase B: split on pooled points of all frames ===
+         tried 39 pooled splits, accepted 34 (best gain 1250.8)  gains(nats)=[1251, 610, 432, 384, 334, 268, 206, 199]
+  joint sigma=0.050  nll=-2.446 cov= 0.573 cross= 0.686 smooth= 3.786 move= 5.456 matched-mass=1.15
+  joint sigma=0.030  nll=-2.480 cov= 0.500 cross= 0.744 smooth= 3.844 move= 5.482 matched-mass=1.00
+B round  1: m= 74 nll/pt= -2.49 cov/pt=  0.50 | sample->surface mean=8.2 mm p99=45.6 max=74.3 | within bound=0.47 inside2s=0.784 inside3s=0.979 | purity=0.905 mixed=0.34 | rest-drift med=59 mm p90=157 mm
+         tried 71 pooled splits, accepted 40 (best gain 808.1)  gains(nats)=[808, 516, 482, 400, 376, 342, 297, 225]
+  joint sigma=0.050  nll=-2.769 cov= 0.477 cross= 0.610 smooth= 4.297 move= 6.220 matched-mass=1.14
+  joint sigma=0.030  nll=-2.817 cov= 0.423 cross= 0.690 smooth= 4.373 move= 6.233 matched-mass=1.00
+B round  2: m=114 nll/pt= -2.80 cov/pt=  0.42 | sample->surface mean=6.5 mm p99=39.7 max=68.2 | within bound=0.57 inside2s=0.770 inside3s=0.971 | purity=0.919 mixed=0.28 | rest-drift med=59 mm p90=168 mm
+         tried 65 pooled splits, accepted 21 (best gain 580.3)  gains(nats)=[580, 546, 483, 429, 309, 253, 245, 154]
+  joint sigma=0.050  nll=-2.984 cov= 0.341 cross= 0.566 smooth= 4.703 move= 6.704 matched-mass=1.14
+  joint sigma=0.030  nll=-3.040 cov= 0.319 cross= 0.662 smooth= 4.776 move= 6.728 matched-mass=1.01
+B round  3: m=135 nll/pt= -3.02 cov/pt=  0.32 | sample->surface mean=5.4 mm p99=30.5 max=71.7 | within bound=0.60 inside2s=0.742 inside3s=0.962 | purity=0.932 mixed=0.26 | rest-drift med=60 mm p90=174 mm
+         tried 65 pooled splits, accepted 13 (best gain 293.8)  gains(nats)=[294, 253, 223, 215, 212, 155, 75, 34]
+  joint sigma=0.050  nll=-3.149 cov= 0.295 cross= 0.541 smooth= 4.956 move= 7.191 matched-mass=1.14
+  joint sigma=0.030  nll=-3.193 cov= 0.287 cross= 0.648 smooth= 5.029 move= 7.198 matched-mass=1.01
+B round  4: m=148 nll/pt= -3.18 cov/pt=  0.29 | sample->surface mean=4.6 mm p99=23.8 max=60.5 | within bound=0.65 inside2s=0.728 inside3s=0.955 | purity=0.936 mixed=0.24 | rest-drift med=62 mm p90=192 mm
+         tried 55 pooled splits, accepted 2 (best gain 31.7)  gains(nats)=[32, 1, -3, -5, -6, -6, -9, -12]
+  joint sigma=0.050  nll=-3.205 cov= 0.280 cross= 0.534 smooth= 5.122 move= 7.427 matched-mass=1.14
+  joint sigma=0.030  nll=-3.241 cov= 0.274 cross= 0.642 smooth= 5.201 move= 7.453 matched-mass=1.01
+B round  5: m=150 nll/pt= -3.24 cov/pt=  0.27 | sample->surface mean=4.3 mm p99=22.6 max=59.1 | within bound=0.66 inside2s=0.725 inside3s=0.957 | purity=0.937 mixed=0.23 | rest-drift med=64 mm p90=191 mm
+
+=== final, every frame ===
+  frame  0: sample->surface mean=4.6 mm p99=22.6 max=59.1 within bound=0.66 inside2s=0.725 purity=0.941 mixed=0.25
+  frame  4: sample->surface mean=4.2 mm p99=17.3 max=39.2 within bound=0.69 inside2s=0.747 purity=0.943 mixed=0.17 rest-drift med=43 mm p90=118 mm
+  frame  8: sample->surface mean=4.1 mm p99=17.0 max=35.4 within bound=0.70 inside2s=0.758 purity=0.939 mixed=0.21 rest-drift med=58 mm p90=132 mm
+  frame 12: sample->surface mean=4.1 mm p99=16.7 max=36.6 within bound=0.69 inside2s=0.756 purity=0.941 mixed=0.21 rest-drift med=54 mm p90=147 mm
+  frame 16: sample->surface mean=4.2 mm p99=18.4 max=52.1 within bound=0.70 inside2s=0.757 purity=0.930 mixed=0.24 rest-drift med=55 mm p90=145 mm
+  frame 20: sample->surface mean=4.1 mm p99=18.2 max=47.3 within bound=0.71 inside2s=0.762 purity=0.934 mixed=0.20 rest-drift med=54 mm p90=168 mm
+  frame 24: sample->surface mean=4.1 mm p99=18.6 max=46.8 within bound=0.70 inside2s=0.758 purity=0.939 mixed=0.24 rest-drift med=61 mm p90=183 mm
+  frame 28: sample->surface mean=4.2 mm p99=18.1 max=42.2 within bound=0.69 inside2s=0.744 purity=0.936 mixed=0.23 rest-drift med=65 mm p90=185 mm
+  frame 32: sample->surface mean=4.1 mm p99=17.9 max=61.2 within bound=0.70 inside2s=0.748 purity=0.940 mixed=0.23 rest-drift med=64 mm p90=182 mm
+  frame 36: sample->surface mean=4.3 mm p99=18.7 max=49.2 within bound=0.69 inside2s=0.740 purity=0.938 mixed=0.23 rest-drift med=74 mm p90=191 mm
+saved /Users/Academy/Documents/3DGS-Temporal/surfel-gaussian-temporal/runs/st_N4000_s0_sw40_mx150_lc1_S24_tr2_h0.01_d00.005_mp12_ls0.05_lm0.01_f10_*.gif / _frames.png / _curves.png and /Users/Academy/Documents/3DGS-Temporal/surfel-gaussian-temporal/runs/st_N4000_s0_sw40_mx150_lc1_S24_tr2_h0.01_d00.005_mp12_ls0.05_lm0.01_f10.txt

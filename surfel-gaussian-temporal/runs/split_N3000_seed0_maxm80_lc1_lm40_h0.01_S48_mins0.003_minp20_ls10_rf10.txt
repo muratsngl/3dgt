@@ -1,0 +1,12 @@
+run: split_N3000_seed0_maxm80_lc1_lm40_h0.01_S48_mins0.003_minp20_ls10_rf10
+all arguments: {'seed': 0, 'n_pts': 3000, 'max_m': 80, 'rounds': 2, 'lam_cov': 1.0, 'lam_m': 40.03183783825123, 'h': 0.01, 'S': 48, 'min_s': 0.003, 'min_pts': 20, 'local_steps': 10, 'refine_steps': 10} 
+
+N=3000 points, lam_m=40.0 nats per Gaussian, lam_cov=1.0, h=0.01 m, scale floor=0.003 m
+
+round  0: m=  1  nll/pt= -0.105  cov/pt= 78.232  loss= 234419.2 | samples->surface mean=81.3 mm p95=226.8 mm in5mm=0.04 | surface covered within 1cm=0.150 | purity=0.413 NMI=nan integrity=1.000
+         tried 1 splits, accepted 1 (best gain 50322.8 nats, worst accepted 50322.8)
+round  1: m=  2  nll/pt= -0.006  cov/pt= 19.025  loss=  57138.2 | samples->surface mean=43.5 mm p95=123.1 mm in5mm=0.08 | surface covered within 1cm=0.216 | purity=0.413 NMI=0.396 integrity=0.977
+         tried 2 splits, accepted 1 (best gain 10965.3 nats, worst accepted 10965.3)
+round  2: m=  3  nll/pt= -0.231  cov/pt= 17.227  loss=  51108.9 | samples->surface mean=40.8 mm p95=119.6 mm in5mm=0.09 | surface covered within 1cm=0.233 | purity=0.485 NMI=0.519 integrity=0.954
+saved /Users/Academy/Documents/3DGS-Temporal/surfel-gaussian-temporal/runs/split_N3000_seed0_maxm80_lc1_lm40_h0.01_S48_mins0.003_minp20_ls10_rf10.png
+saved /Users/Academy/Documents/3DGS-Temporal/surfel-gaussian-temporal/runs/split_N3000_seed0_maxm80_lc1_lm40_h0.01_S48_mins0.003_minp20_ls10_rf10.txt

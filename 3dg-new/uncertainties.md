@@ -1,0 +1,45 @@
+# Uncertainties and later considerations
+
+Decisions we took for now but want to revisit. Newest step first inside each section.
+Status: **open** = not addressed yet, **watch** = check when the relevant step runs.
+
+## Step 1 — reference frame
+
+| # | Point | Why it matters | When to revisit | Status |
+|---|---|---|---|---|
+| 1.1 | **Touching limbs in the reference pose.** The rule picks the most typical pose, not a pose with limbs apart. | If an arm touches the torso in the reference frame, one Gaussian may span both and, with the count fixed, cannot split when they separate. | When splitting runs (step 2) and on DFAUST. | open |
+| 1.2 | **The choice is fragile.** On the capsule sequence the top candidates differ by about 2% (52.4–53.4 mm). Resampling or noise could change the winner. | A different reference frame changes everything downstream. | Check how often the chosen frame changes under a different sampling seed. | watch |
+| 1.3 | **The 2% near-tie margin is a guess.** | Too small: the edge-of-sequence problem returns. Too large: we pick a less typical pose. | After step 3, compare drift for a few margins. | open |
+| 1.4 | **Only centring, no rotation alignment.** | Fine for the capsules (they barely turn). DFAUST subjects turn; Bednarik pre-align by a vertical-axis rotation. | When we move to DFAUST. | open |
+| 1.5 | **Average vs worst-case ranking.** We chose "closest on average"; "smallest worst-case" picks different frames (37/18 here). | Worst-case may matter more if one hard frame drives the drift. | If drift is dominated by a few frames. | open |
+| 1.6 | **Cost on long sequences.** All frame pairs are compared (40 frames: ~5 s). This grows with the square of the frame count. | DFAUST sequences have hundreds of frames. | On DFAUST: subsample points or frames. | open |
+
+## Step 0 — data and scoring
+
+| # | Point | Why it matters | When to revisit | Status |
+|---|---|---|---|---|
+| 0.1 | **Snapping floor is high (13.7 mm at 3000 points).** It comes from sampling gaps, not noise. | Snapped errors near the floor say little about the method. The before-snapping error has no floor. | When comparing methods; maybe raise the point count. | watch |
+| 0.2 | **Capsule twist is invisible.** A twist of a limb about its own axis cannot be recovered from geometry. | Part of any error on the capsules is unrecoverable. | Confirm on asymmetric data (DFAUST). | open |
+| 0.3 | **Capsules are rigid.** No skin stretch or clothing. | The test is easier than real data, especially for "shape can change". | DFAUST / AMA. | open |
+| 0.4 | **Neighbouring frames are almost trivial** at full frame rate ("stay" is within ~6 mm of the floor). | Real differences only show on far-apart pairs. | Always read the reference→all and random-pair results first. | watch |
+
+## Method-level (from the design discussion)
+
+| # | Point | When to revisit | Status |
+|---|---|---|---|
+| M.1 | **One Gaussian or several per point** for carrying points between frames (seams at Gaussian borders vs smooth blending). | Correspondence step. | open |
+| M.2 | **Neighbour links: how strict.** Must allow skin stretch but block sliding along limbs. | Neighbour-link step. | open |
+| M.3 | **Motion spread is only in the loss**, never enforced; splits may or may not follow from it. Armpit Gaussians spanning two parts are allowed. | Splitting and refinement steps. | watch |
+| M.4 | **Per-point correction offsets** for motion a single Gaussian cannot follow (loose clothing). Left out for now. | If errors on AMA demand it. | open |
+
+## Step 2 — fitting on the reference frame
+
+| # | Point | Why it matters | When to revisit | Status |
+|---|---|---|---|---|
+| 2.1 | **Assignment rule.** Nearest centre (world distance) was tried first: 25% of points disagreed with the best-covering Gaussian and only 83% were within 3 sigma of their assigned Gaussian (98% of any). **Changed to: most likely Gaussian** (same quantity as the explain term). | Likelihood includes the mixture weight, so a heavily weighted Gaussian can still win borderline points. | Check the coverage numbers of the next run. | watch |
+| 2.2 | **Penalty weights all 1.** All terms are sums over points in the same units, so weight 1 is the neutral start. Balancing them by their values at the start was dropped: with one Gaussian the values are not representative and the likelihood term can be negative. | Weights decide the trade-off between thinness, coverage and count. | Tune from the per-term log of the first runs. | open |
+| 2.3 | **Thinness free below 3 mm, scale 2 mm.** Guessed from the 3 mm noise. | At sharp edges (where capsules meet) a thin Gaussian cannot fit; the penalty may force extra splits there. | After the first runs (look at where Gaussians are thick). | watch |
+| 2.4 | **Safety limit of 400 Gaussians** (memory, 8 GB). Not a design cap. | If it is ever hit, the count is no longer decided by the error function. | If a run stops at the limit. | watch |
+| 2.5 | **Thinness dominates early on.** The first runs stopped at 1–2 Gaussians: one coarse blob pays ~300 per point for thinness against ~2–13 for the other terms, and the split test was unfair (parent already flattened, children fresh and fat). Fixed for now only by the fair test (children start no thicker than the parent). A length-dependent allowance (free thickness = max(3 mm, ~10% of the Gaussian's largest size)) was considered and NOT applied. | Thinness may still drown the fit terms in split decisions, so splits are judged mostly on who gets thinner. | If splitting still stops early or the count looks wrong. | watch |
+| 2.6 | **Count price doubled** (10*ln N instead of 5*ln N) to keep the number of Gaussians down; first fair run gave 147. | Fewer Gaussians means longer patches, which lift off curved limbs (arms were the worst). | After the next run: compare count and on-the-patch distance. | watch |
+| 2.7 | **Split eligibility limits the count.** In the 147 run only 12 of 147 Gaussians had enough points (2 x 12) to be tried. | The stop is then partly decided by min_pts, not by the error function. | If the count stops with few Gaussians eligible. | watch |
