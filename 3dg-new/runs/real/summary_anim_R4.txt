@@ -1,0 +1,10 @@
+sequence              m     msL2   rank    mAUC | stay msL2 stay AUC | time s
+horse_gallop         91    15.45   0.49   96.69 |     52.86    81.00 |    276
+camel_gallop         82    27.83   1.95   92.11 |     90.07    68.66 |    259
+elephant_gallop      91    23.72   0.96   92.44 |     46.36    84.44 |    267
+cat_walk             97    26.25   1.59   91.59 |     62.32    77.03 |    222
+horse_collapse       85    38.58   2.23   87.21 |    120.85    59.08 |    315
+camel_collapse       78    30.30   1.73   90.74 |    109.37    63.18 |    248
+MEAN (3 seq)               22.33   1.13   93.74
+Bednarik ICCV              11.93   0.30   98.10
+wall 646 s

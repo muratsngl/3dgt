@@ -1,0 +1,88 @@
+cat_walk: 35 frames, 1297 vertices, 2500 input points per frame; spacing 0.0069, scale x1.91
+reference frame 19 (candidates [1, 2, 3, 4, 5, 6, 7, 19, 21, 23, 24])
+round  0: m=  1 | per point: explain=  2.675 stick_out= 4.581 thin= 5.048 cover= 0.600 | within 3 sigma=0.534 median thinnest size=55.6 mm | 1s
+          tried 1 splits, accepted 1; best gains [2499]
+round  1: m=  2 | per point: explain=  2.973 stick_out= 4.583 thin= 0.052 cover= 0.682 | within 3 sigma=0.522 median thinnest size=22.5 mm | 3s
+          tried 2 splits, accepted 2; best gains [10282, 5309]
+round  2: m=  4 | per point: explain=  0.971 stick_out= 2.175 thin= 0.049 cover= 0.261 | within 3 sigma=0.636 median thinnest size=20.7 mm | 6s
+          tried 4 splits, accepted 4; best gains [2457, 955, 727, 691]
+round  3: m=  8 | per point: explain= -0.333 stick_out= 1.824 thin= 0.004 cover= 0.043 | within 3 sigma=0.837 median thinnest size=17.7 mm | 9s
+          tried 8 splits, accepted 8; best gains [854, 659, 509, 422, 340, 268]
+round  4: m= 16 | per point: explain= -1.062 stick_out= 1.271 thin= 0.011 cover= 0.025 | within 3 sigma=0.891 median thinnest size=12.7 mm | 12s
+          tried 16 splits, accepted 13; best gains [1038, 848, 369, 336, 289, 273]
+round  5: m= 29 | per point: explain= -1.816 stick_out= 0.814 thin= 0.014 cover= 0.008 | within 3 sigma=0.926 median thinnest size=7.8 mm | 15s
+          tried 27 splits, accepted 18; best gains [406, 160, 114, 105, 101, 80]
+round  6: m= 47 | per point: explain= -2.455 stick_out= 0.609 thin= 0.017 cover= 0.003 | within 3 sigma=0.958 median thinnest size=5.2 mm | 18s
+          tried 35 splits, accepted 12; best gains [132, 81, 45, 40, 40, 23]
+round  7: m= 59 | per point: explain= -2.786 stick_out= 0.501 thin= 0.014 cover= 0.002 | within 3 sigma=0.970 median thinnest size=3.9 mm | 21s
+          tried 38 splits, accepted 8; best gains [15, 15, 14, 13, 10, 6]
+round  8: m= 67 | per point: explain= -2.927 stick_out= 0.475 thin= 0.009 cover= 0.002 | within 3 sigma=0.971 median thinnest size=3.6 mm | 24s
+          tried 40 splits, accepted 6; best gains [32, 9, 8, 7, 6, 3]
+round  9: m= 73 | per point: explain= -3.035 stick_out= 0.453 thin= 0.007 cover= 0.002 | within 3 sigma=0.969 median thinnest size=3.5 mm | 28s
+          tried 36 splits, accepted 2; best gains [10, 6, -1, -1, -1, -2]
+round 10: m= 75 | per point: explain= -3.071 stick_out= 0.448 thin= 0.007 cover= 0.001 | within 3 sigma=0.972 median thinnest size=3.4 mm | 31s
+          tried 37 splits, accepted 2; best gains [2, 1, -3, -7, -8, -10]
+round 11: m= 77 | per point: explain= -3.103 stick_out= 0.434 thin= 0.007 cover= 0.001 | within 3 sigma=0.972 median thinnest size=3.2 mm | 35s
+          tried 39 splits, accepted 1; best gains [20, -2, -2, -2, -6, -6]
+round 12: m= 78 | per point: explain= -3.120 stick_out= 0.434 thin= 0.006 cover= 0.001 | within 3 sigma=0.972 median thinnest size=3.2 mm | 38s
+          tried 39 splits, accepted 2; best gains [5, 1, -2, -2, -3, -4]
+round 13: m= 80 | per point: explain= -3.155 stick_out= 0.425 thin= 0.006 cover= 0.001 | within 3 sigma=0.973 median thinnest size=3.1 mm | 42s
+          tried 33 splits, accepted 2; best gains [2, 0, -1, -8, -9, -9]
+round 14: m= 82 | per point: explain= -3.184 stick_out= 0.416 thin= 0.006 cover= 0.001 | within 3 sigma=0.971 median thinnest size=3.1 mm | 45s
+          tried 35 splits, accepted 3; best gains [7, 4, 2, -1, -2, -5]
+round 15: m= 85 | per point: explain= -3.246 stick_out= 0.405 thin= 0.006 cover= 0.001 | within 3 sigma=0.974 median thinnest size=2.8 mm | 48s
+          tried 34 splits, accepted 1; best gains [5, -2, -6, -7, -8, -9]
+round 16: m= 86 | per point: explain= -3.266 stick_out= 0.403 thin= 0.006 cover= 0.001 | within 3 sigma=0.976 median thinnest size=2.6 mm | 51s
+          tried 38 splits, accepted 1; best gains [2, -1, -4, -5, -8, -10]
+round 17: m= 87 | per point: explain= -3.289 stick_out= 0.395 thin= 0.006 cover= 0.001 | within 3 sigma=0.976 median thinnest size=2.7 mm | 54s
+          tried 38 splits, accepted 0; best gains [-3, -3, -4, -4, -8, -11]
+          -> thinness phase 1: free thickness max(s0, 0.0 x largest size)
+round 18: m= 87 | per point: explain= -3.225 stick_out= 0.395 thin= 0.075 cover= 0.008 | within 3 sigma=0.951 median thinnest size=2.6 mm | 58s
+          tried 36 splits, accepted 5; best gains [57, 21, 9, 6, 1, -2]
+round 19: m= 92 | per point: explain= -3.314 stick_out= 0.393 thin= 0.042 cover= 0.005 | within 3 sigma=0.961 median thinnest size=2.6 mm | 61s
+          tried 35 splits, accepted 4; best gains [32, 16, 14, 2, -5, -8]
+round 20: m= 96 | per point: explain= -3.386 stick_out= 0.383 thin= 0.027 cover= 0.003 | within 3 sigma=0.966 median thinnest size=2.3 mm | 64s
+          tried 30 splits, accepted 1; best gains [0, -2, -4, -10, -11, -12]
+round 21: m= 97 | per point: explain= -3.401 stick_out= 0.375 thin= 0.025 cover= 0.003 | within 3 sigma=0.967 median thinnest size=2.4 mm | 67s
+          tried 34 splits, accepted 0; best gains [-3, -5, -6, -12, -13, -13]
+stopped: no split pays off at m=97
+surface links: 248 links, degree mean 5.1 min 1 max 11; data edges dropped as off-surface: 2725
+frame  20 (from  19): explain= -2.491 stick= 0.981 thin= 0.029 cover= 0.034 place= 0.198 turn= 0.043 prior= 0.065 | link residual median 5.0 mm | 5s
+frame  18 (from  19): explain= -2.433 stick= 0.995 thin= 0.030 cover= 0.038 place= 0.273 turn= 0.058 prior= 0.061 | link residual median 5.3 mm | 9s
+frame  21 (from  20): explain= -2.398 stick= 0.981 thin= 0.029 cover= 0.041 place= 0.398 turn= 0.080 prior= 0.068 | link residual median 7.4 mm | 13s
+frame  17 (from  18): explain= -2.268 stick= 1.053 thin= 0.032 cover= 0.056 place= 0.534 turn= 0.129 prior= 0.098 | link residual median 8.0 mm | 18s
+frame  22 (from  21): explain= -2.306 stick= 0.981 thin= 0.030 cover= 0.046 place= 0.597 turn= 0.124 prior= 0.088 | link residual median 11.1 mm | 22s
+frame  16 (from  17): explain= -2.309 stick= 1.023 thin= 0.028 cover= 0.047 place= 0.548 turn= 0.168 prior= 0.095 | link residual median 8.4 mm | 27s
+frame  23 (from  22): explain= -2.227 stick= 0.949 thin= 0.031 cover= 0.051 place= 0.727 turn= 0.221 prior= 0.100 | link residual median 11.8 mm | 31s
+frame  15 (from  16): explain= -2.365 stick= 1.030 thin= 0.031 cover= 0.044 place= 0.605 turn= 0.215 prior= 0.084 | link residual median 8.7 mm | 36s
+frame  24 (from  23): explain= -2.075 stick= 0.982 thin= 0.031 cover= 0.081 place= 0.956 turn= 0.253 prior= 0.108 | link residual median 16.6 mm | 40s
+frame  14 (from  15): explain= -2.355 stick= 1.004 thin= 0.028 cover= 0.038 place= 0.643 turn= 0.231 prior= 0.101 | link residual median 8.8 mm | 44s
+frame  13 (from  14): explain= -2.172 stick= 1.100 thin= 0.031 cover= 0.060 place= 0.744 turn= 0.269 prior= 0.115 | link residual median 12.5 mm | 49s
+frame  12 (from  13): explain= -2.156 stick= 1.088 thin= 0.031 cover= 0.056 place= 0.843 turn= 0.253 prior= 0.121 | link residual median 13.2 mm | 53s
+frame  11 (from  12): explain= -2.123 stick= 1.069 thin= 0.032 cover= 0.060 place= 0.997 turn= 0.345 prior= 0.133 | link residual median 16.1 mm | 58s
+frame  10 (from  11): explain= -2.160 stick= 1.050 thin= 0.032 cover= 0.070 place= 0.979 turn= 0.306 prior= 0.141 | link residual median 13.5 mm | 62s
+frame   9 (from  10): explain= -2.048 stick= 1.039 thin= 0.033 cover= 0.076 place= 1.062 turn= 0.328 prior= 0.131 | link residual median 16.0 mm | 67s
+frame   8 (from   9): explain= -2.078 stick= 1.016 thin= 0.034 cover= 0.071 place= 1.110 turn= 0.327 prior= 0.131 | link residual median 19.7 mm | 71s
+frame   7 (from   8): explain= -2.026 stick= 0.997 thin= 0.033 cover= 0.066 place= 1.179 turn= 0.372 prior= 0.145 | link residual median 20.7 mm | 76s
+frame   6 (from   7): explain= -1.885 stick= 1.099 thin= 0.041 cover= 0.099 place= 1.195 turn= 0.352 prior= 0.167 | link residual median 19.2 mm | 80s
+frame   5 (from   6): explain= -1.968 stick= 1.018 thin= 0.034 cover= 0.081 place= 1.407 turn= 0.369 prior= 0.150 | link residual median 21.2 mm | 84s
+frame   4 (from   5): explain= -1.865 stick= 1.103 thin= 0.034 cover= 0.091 place= 1.378 turn= 0.424 prior= 0.182 | link residual median 21.6 mm | 89s
+frame   3 (from   4): explain= -1.868 stick= 1.088 thin= 0.032 cover= 0.085 place= 1.391 turn= 0.472 prior= 0.137 | link residual median 21.6 mm | 93s
+frame   2 (from   3): explain= -1.935 stick= 1.019 thin= 0.033 cover= 0.079 place= 1.390 turn= 0.475 prior= 0.147 | link residual median 23.6 mm | 98s
+frame   1 (from   2): explain= -1.878 stick= 1.102 thin= 0.034 cover= 0.082 place= 1.373 turn= 0.548 prior= 0.180 | link residual median 20.1 mm | 102s
+frame   0 (from   1): explain= -1.839 stick= 1.028 thin= 0.036 cover= 0.076 place= 1.500 turn= 0.572 prior= 0.150 | link residual median 26.5 mm | 107s
+frame  34 (from   0): explain= -1.904 stick= 1.094 thin= 0.034 cover= 0.067 place= 1.483 turn= 0.559 prior= 0.162 | link residual median 24.3 mm | 111s
+frame  33 (from  34): explain= -1.978 stick= 0.957 thin= 0.033 cover= 0.060 place= 1.594 turn= 0.544 prior= 0.141 | link residual median 31.1 mm | 116s
+frame  32 (from  33): explain= -1.993 stick= 1.037 thin= 0.029 cover= 0.059 place= 1.615 turn= 0.540 prior= 0.138 | link residual median 31.3 mm | 120s
+frame  31 (from  32): explain= -1.984 stick= 1.016 thin= 0.031 cover= 0.060 place= 1.620 turn= 0.566 prior= 0.148 | link residual median 33.7 mm | 124s
+frame  30 (from  31): explain= -2.059 stick= 0.991 thin= 0.034 cover= 0.050 place= 1.633 turn= 0.529 prior= 0.124 | link residual median 35.5 mm | 129s
+frame  29 (from  30): explain= -2.061 stick= 1.031 thin= 0.029 cover= 0.058 place= 1.553 turn= 0.459 prior= 0.134 | link residual median 27.2 mm | 133s
+frame  28 (from  29): explain= -1.822 stick= 0.936 thin= 0.041 cover= 0.091 place= 1.509 turn= 0.500 prior= 0.151 | link residual median 31.5 mm | 138s
+frame  27 (from  28): explain= -2.052 stick= 0.969 thin= 0.034 cover= 0.062 place= 1.508 turn= 0.524 prior= 0.139 | link residual median 31.4 mm | 142s
+frame  26 (from  27): explain= -1.898 stick= 0.995 thin= 0.031 cover= 0.101 place= 1.373 turn= 0.482 prior= 0.154 | link residual median 28.5 mm | 147s
+frame  25 (from  26): explain= -1.964 stick= 0.971 thin= 0.034 cover= 0.074 place= 1.454 turn= 0.435 prior= 0.124 | link residual median 28.5 mm | 151s
+method time: fit 69 s + track 152 s = 222 s total (incl. reference choice)
+self-transfer check (A->A, before snapping, x1e3): [0.0, 0.0, 0.0]
+ours : msL2 26.25±52.24  rank 1.59±5.06  mAUC 91.59±4.12   (3 s)
+stay : msL2 62.32±94.24  rank 4.67±9.51  mAUC 77.03±13.38   (1 s)
+saved C:\Users\Meddah\Desktop\3DGTemporal\3dg-new\runs\real\cat_walk_R4_*

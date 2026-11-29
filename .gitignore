@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .venv/
 datasets/
+3dg-new/runs/real/_*.out
+3dg-new/runs/real/_*.err

@@ -62,10 +62,13 @@ verts, pts10k = D["verts"], D["pts10k"]
 T = len(verts)
 rng = np.random.default_rng(0)
 Xs_raw = [p[rng.choice(len(p), args.n_in)] for p in pts10k]      # their loader: np.random.choice (with replacement)
+X2500 = [p[np.random.default_rng(1).choice(len(p), 2500)] for p in pts10k[:5]]   # spacing reference for the rescale
+if args.n_in >= len(pts10k[0]):                                   # R5: all samples of the frame (their training sees all of
+    Xs_raw = [np.asarray(p) for p in pts10k]                      # them through per-iteration resampling)
 # R2: rescale the data so its point spacing matches the capsule figure (13.2 mm), where every length constant of the method
 # was tuned; predictions are scaled back before scoring. Uses the input points only.
 from scipy.spatial import cKDTree as _T
-spacing = float(np.median([np.median(_T(x).query(x, 2)[0][:, 1]) for x in Xs_raw[:5]]))
+spacing = float(np.median([np.median(_T(x).query(x, 2)[0][:, 1]) for x in X2500]))
 f = 0.0132 / spacing if args.rescale else 1.0
 Xs = [x * f for x in Xs_raw]
 log(f"{args.seq}: {T} frames, {verts.shape[1]} vertices, {args.n_in} input points per frame; spacing {spacing:.4f}, scale x{f:.2f}")

@@ -60,6 +60,7 @@ class TrackConfig:
                                 #     of the frame-to-frame Chamfer matrix (step 1's matrix), so every frame starts from its
                                 #     most similar solved frame (one gallop cycle away instead of the previous frame).
                                 #     Only the START of each frame changes; correspondence stays direct i -> j.
+    multistart: int = 1         # R5: solve each frame from this many of its most similar solved frames, keep the lowest energy
     extrap: float = 0.0         # B2: start a frame from constant-velocity extrapolation of the two previous frames
                                 #     (centres 2mu1 - mu2, rotations R1 (R2^T R1)); 0 = copy the previous frame
     fit: Config = field(default_factory=Config)
@@ -183,6 +184,7 @@ def frame_order(Xs, ref_frame, mode):
     D = distance_matrix(Xs, centre=True)
     tree = minimum_spanning_tree(D + 1e-9 * (1 - np.eye(T)))
     order, pred = breadth_first_order(tree, ref_frame, directed=False)
+    frame_order.D = D
     return [(int(t), int(pred[t])) for t in order[1:]]
 
 
@@ -232,6 +234,16 @@ def propagate(Xs, P_ref, ref_frame, cfg=None, log=print):
         elif cfg.extrap > 0 and 0 <= prev2 < len(Xs) and Ps[prev2] is not None:
             init = extrapolate(Ps[prev], Ps[prev2], cfg.extrap)
         Ps[t], info[t] = fit_frame(Xs[t], init, P_ref, links, cfg, EPS)
+        if cfg.order == "mst" and cfg.multistart > 1:                # R5: other starts, keep the lowest energy
+            D = frame_order.D
+            energy = lambda I: sum(I[k] for k in ("explain", "stick", "thin", "cover", "place", "turn", "prior"))
+            best = energy(info[t])
+            cands = [c for c in np.argsort(D[t]) if c != t and c != prev and Ps[c] is not None][: cfg.multistart - 1]
+            for c in cands:
+                shift = torch.tensor(cents[t] - cents[c], dtype=torch.float32, device=Ps[c][0].device)
+                P_c, I_c = fit_frame(Xs[t], (Ps[c][0] + shift,) + tuple(Ps[c][1:]), P_ref, links, cfg, EPS)
+                if energy(I_c) < best:
+                    best, Ps[t], info[t], prev = energy(I_c), P_c, I_c, int(c)
         with torch.no_grad():
             lr = links.residuals(Ps[t][0], G.rot6d_to_matrix(Ps[t][1]))
         info[t]["link_res_mm"] = float(1000 * lr.median())
