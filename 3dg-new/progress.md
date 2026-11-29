@@ -7,6 +7,45 @@ Capsule figure, reference frame 15, 3000 points, 3 mm noise unless stated. "in5m
 
 ---
 
+## 2026-11-29 · B1: first propagation + correspondence (runs/B/B1_first_*)
+
+Steps 3–5 implemented (`propagate.py`): frame-by-frame from the reference, annealed likelihood (τ 30 mm → 0),
+ARAP-style neighbour links (place + relative rotation, Cauchy, strict → relaxed), size/curvature priors;
+correspondence by own units in frame i → same Gaussian in frame j (never chained), hard or top-3 blend.
+On the A2 fit (81 Gaussians): reference→all snapped **53.9 mm** (stay 104.8, floor 13.7), random 500 pairs 61.5
+(stay 102.9); right-part 0.93 (stay 0.77). Blend ≈ hard (+0.3 mm better).
+**Problem:** error grows with distance from the reference and follows the shape of the 'stay' curve: the legs
+(feet move 5–10 cm per frame) are not followed; the fit degrades (explain −2.8 → −1.8 per point, samples within
+5 mm 0.73 → 0.49). → B2 (constant-velocity start, wider annealing) and step 6 (global refinement).
+
+---
+
+## 2026-11-29 · A3: coarse-to-fine thinness + batched GPU fit (runs/A3) — milestone A met
+
+**Diagnosis of the bent+plane failure.** Debugging the first split showed the thinness term (~300 nats/point for a
+coarse blob vs ~20 for everything else) decides coarse splits: the single Gaussian has been flattened for 140 steps,
+the pair's fresh children only 80, so "who got thin faster" wins (handoff note 2.5).
+**Fix.** Two phases: free thickness max(s0, 0.1 × largest size) until no split pays off, then strict s0 and continue
+splitting. The final count is decided under the strict rule.
+**GPU.** `fit_gpu.py`: every optimisation is a batch of independent problems (padded points + mask); a split round
+optimises all candidates at once. Same result as the CPU code (68 vs 68 Gaussians, same metrics), **25 s vs 183 s**.
+
+| run | m | on-patch | in5mm | sheet in5mm | 3σ cover | time |
+|---|---|---|---|---|---|---|
+| **bent nn p5 (GPU) — new default** | **68** | **2.66** | **0.826** | 0.92 | 0.97 | 25 s |
+| bent nn p5 (CPU) | 68 | 2.69 | 0.823 | 0.90 | 0.98 | 183 s |
+| bent plane-sheet p5 | 74 | 2.60 | 0.823 | 0.91 | 0.97 | 116 s |
+| bent nn p10 | 47 | 3.52 | 0.713 | 0.81 | 0.93 | 155 s |
+| flat plane-sheet p5 | 85 | 3.51 | 0.685 | 0.80 | 0.95 | 203 s |
+
+Leg lift-off (A1/A2) is gone (`runs/compare_A3.png`). Milestone A: on-patch 2.66 mm (best 2.4), 83% of samples
+within 5 mm → met; the plane stick-out is not needed with bending + coarse-to-fine, kept as an option.
+
+## 2026-11-29 · A2: curvature cap + stick on the middle sheet (runs/A2)
+Bent+plane still stuck at 1 Gaussian. Best: bent nn p5 with cap, 81 Gaussians, on-patch 2.56, in5mm 0.73.
+
+---
+
 ## 2026-11-29 · A1: bent surfels and a plane-based stick-out term (runs/A1)
 
 **Why.** Handoff §2: samples lift off curved limbs (in5mm 0.41). Two independent causes were suspected:

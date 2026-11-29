@@ -1,0 +1,52 @@
+reference frame 15; Config(delta0=0.005, h=0.01, s0=0.003, h_thin=0.002, k_sigma=3.0, lam_stick=1.0, lam_thin=1.0, lam_cover=1.0, lam_m=None, count_factor=10.0, S=24, S_local=64, S_eval=128, trunc=2.0, min_pts=12, refine_steps=60, local_steps=80, max_rounds=40, max_m=400, seed=0, bend=True, stick_mode='nn', k_plane=8, delta_plane=0.003, h_plane=0.003, t_factor=2.0, thin_rel=(0.1, 0.0), stick_sheet=False)
+round  0: m=  1 | per point: explain=  0.586 stick_out= 7.824 thin=48.100 cover= 0.158 | within 3 sigma=0.802 median thinnest size=55.5 mm | 1s
+          tried 1 splits, accepted 1; best gains [26476]
+round  1: m=  2 | per point: explain=  2.378 stick_out= 2.733 thin= 0.142 cover= 0.591 | within 3 sigma=0.443 median thinnest size=20.3 mm | 2s
+          tried 2 splits, accepted 2; best gains [4507, 3333]
+round  2: m=  4 | per point: explain=  0.682 stick_out= 1.919 thin= 0.059 cover= 0.199 | within 3 sigma=0.594 median thinnest size=17.2 mm | 3s
+          tried 4 splits, accepted 4; best gains [3034, 1894, 1417, 1411]
+round  3: m=  8 | per point: explain= -0.789 stick_out= 1.084 thin= 0.013 cover= 0.039 | within 3 sigma=0.841 median thinnest size=14.0 mm | 5s
+          tried 8 splits, accepted 5; best gains [1088, 286, 257, 113, 40, -49]
+round  4: m= 13 | per point: explain= -1.347 stick_out= 0.813 thin= 0.004 cover= 0.012 | within 3 sigma=0.911 median thinnest size=11.0 mm | 9s
+          tried 13 splits, accepted 6; best gains [314, 214, 161, 125, 66, 0]
+round  5: m= 19 | per point: explain= -1.696 stick_out= 0.687 thin= 0.007 cover= 0.007 | within 3 sigma=0.932 median thinnest size=7.4 mm | 15s
+          tried 19 splits, accepted 7; best gains [1309, 970, 183, 64, 22, 2]
+round  6: m= 26 | per point: explain= -2.191 stick_out= 0.481 thin= 0.007 cover= 0.007 | within 3 sigma=0.945 median thinnest size=7.0 mm | 24s
+          tried 26 splits, accepted 7; best gains [61, 47, 29, 23, 17, 16]
+round  7: m= 33 | per point: explain= -2.539 stick_out= 0.407 thin= 0.004 cover= 0.002 | within 3 sigma=0.966 median thinnest size=6.5 mm | 37s
+          tried 32 splits, accepted 2; best gains [59, 31, -1, -2, -3, -5]
+round  8: m= 35 | per point: explain= -2.643 stick_out= 0.363 thin= 0.004 cover= 0.002 | within 3 sigma=0.967 median thinnest size=5.9 mm | 51s
+          tried 33 splits, accepted 5; best gains [114, 74, 9, 8, 3, -3]
+round  9: m= 40 | per point: explain= -2.846 stick_out= 0.324 thin= 0.003 cover= 0.001 | within 3 sigma=0.968 median thinnest size=5.0 mm | 66s
+          tried 39 splits, accepted 1; best gains [5, -9, -10, -14, -20, -21]
+round 10: m= 41 | per point: explain= -2.879 stick_out= 0.317 thin= 0.003 cover= 0.001 | within 3 sigma=0.969 median thinnest size=4.8 mm | 86s
+          tried 39 splits, accepted 0; best gains [-11, -14, -17, -18, -19, -20]
+          -> thinness phase 1: free thickness max(s0, 0.0 x largest size)
+round 11: m= 41 | per point: explain= -2.722 stick_out= 0.308 thin= 0.129 cover= 0.016 | within 3 sigma=0.908 median thinnest size=3.8 mm | 112s
+          tried 40 splits, accepted 6; best gains [106, 36, 35, 19, 12, 2]
+round 12: m= 47 | per point: explain= -2.931 stick_out= 0.291 thin= 0.059 cover= 0.007 | within 3 sigma=0.933 median thinnest size=3.6 mm | 137s
+          tried 44 splits, accepted 0; best gains [-7, -15, -15, -17, -23, -26]
+stopped: no split pays off at m=47
+{
+ "m": 47,
+ "on_patch_mean": 3.5244948863983154,
+ "on_patch_median": 2.856142282485962,
+ "on_patch_p90": 7.394209384918213,
+ "on_patch_max": 18.784698486328125,
+ "in3sigma_assigned": 0.9330000281333923,
+ "in3sigma_any": 0.9336666464805603,
+ "samples_in5mm": 0.7130984042553191,
+ "samples_mean": 4.138597713072579,
+ "samples_p90": 8.687677875080908,
+ "samples_max": 48.51725547237472,
+ "thin_median": 3.62078595161438,
+ "thin_p90": 4.029231071472168,
+ "large_median": 70.32351684570312,
+ "large_max": 124.89689636230469,
+ "curv_median": 7.106451988220215,
+ "sheet_in5mm": 0.8055186170212766,
+ "sheet_mean": 3.248626395735402,
+ "seconds": 155.16086506843567,
+ "stop": "no split pays off",
+ "tag": "A3_bend_nn_p10"
+}

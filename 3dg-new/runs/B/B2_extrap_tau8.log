@@ -1,0 +1,14 @@
+fit runs/A3/A3_bend_nn_p5_GPU.npz: m=68, ref=15, bend=True; TrackConfig(steps=200, lr_mu=0.002, lr_rot=0.01, lr_s=0.01, lr_k=0.3, tau0=0.08, anneal_frac=0.6, K_nb=8, sigma_link=0.005, sigma_rot=0.1, lam_link=1.0, lam_rot=1.0, robust_c=2.0, robust_c0=20.0, sigma_logs=0.1, sigma_k=10.0, lam_prior=1.0, extrap=1.0, fit=Config(delta0=0.005, h=0.01, s0=0.003, h_thin=0.002, k_sigma=3.0, lam_stick=1.0, lam_thin=1.0, lam_cover=1.0, lam_m=40.03183783825123, count_factor=5.0, S=24, S_local=64, S_eval=128, trunc=2.0, min_pts=12, refine_steps=60, local_steps=80, max_rounds=40, max_m=400, seed=0, bend=True, stick_mode='nn', k_plane=8, delta_plane=0.003, h_plane=0.003, t_factor=2.0, thin_rel=(0.1, 0.0), stick_sheet=False))
+frame  16 (from  15): explain= -2.832 stick= 0.628 thin= 0.013 cover= 0.021 place= 0.403 turn= 0.044 prior= 0.032 | link residual median 2.3 mm | 8s
+frame  17 (from  16): explain= -2.706 stick= 0.609 thin= 0.013 cover= 0.020 place= 0.958 turn= 0.143 prior= 0.048 | link residual median 3.6 mm | 14s
+frame  18 (from  17): explain= -2.505 stick= 0.640 thin= 0.014 cover= 0.049 place= 1.419 turn= 0.350 prior= 0.052 | link residual median 4.7 mm | 19s
+frame  19 (from  18): explain= -2.090 stick= 0.802 thin= 0.014 cover= 0.089 place= 1.632 turn= 0.495 prior= 0.087 | link residual median 5.0 mm | 24s
+frame  20 (from  19): explain= -1.646 stick= 1.023 thin= 0.019 cover= 0.190 place= 1.821 turn= 0.643 prior= 0.155 | link residual median 5.6 mm | 30s
+frame  21 (from  20): explain= -1.692 stick= 0.880 thin= 0.016 cover= 0.190 place= 2.037 turn= 0.804 prior= 0.165 | link residual median 4.8 mm | 35s
+frame  22 (from  21): explain= -1.125 stick= 1.206 thin= 0.020 cover= 0.287 place= 1.742 turn= 0.903 prior= 0.229 | link residual median 5.8 mm | 41s
+frame  23 (from  22): explain= -1.108 stick= 1.103 thin= 0.020 cover= 0.285 place= 2.193 turn= 1.029 prior= 0.263 | link residual median 8.0 mm | 46s
+frame  24 (from  23): explain= -0.929 stick= 1.280 thin= 0.019 cover= 0.296 place= 2.224 turn= 1.080 prior= 0.264 | link residual median 5.7 mm | 51s
+frame  25 (from  24): explain= -0.895 stick= 1.305 thin= 0.017 cover= 0.312 place= 2.383 turn= 1.173 prior= 0.297 | link residual median 5.7 mm | 57s
+frame  26 (from  25): explain= -0.624 stick= 1.324 thin= 0.022 cover= 0.374 place= 2.651 turn= 1.239 prior= 0.339 | link residual median 7.3 mm | 62s
+frame  27 (from  26): explain= -0.848 stick= 1.332 thin= 0.020 cover= 0.317 place= 2.858 turn= 1.323 prior= 0.323 | link residual median 8.4 mm | 68s
+frame  28 (from  27): explain= -0.670 stick= 1.258 thin= 0.021 cover= 0.344 place= 3.181 turn= 1.428 prior= 0.347 | link residual median 11.0 mm | 73s

@@ -1,0 +1,8 @@
+tag                               m  onpatch    p90  in5mm smp_mean  smp_p90  3sig  thin  large  secs
+A3_bend_nn_p10                   47     3.52    7.4  0.713      4.1      8.7 0.933   3.6   70.3   155 sheet5mm=0.806
+A3_bend_nn_p5                    68     2.69    5.6  0.823      3.2      6.5 0.976   3.1   58.2   183 sheet5mm=0.900
+A3_bend_plane_sheet_p10          60     2.99    6.4  0.779      3.4      7.1 0.950   3.3   79.2   139 sheet5mm=0.885
+A3_bend_plane_sheet_p5           74     2.60    5.4  0.823      3.3      6.4 0.969   3.0   69.6   116 sheet5mm=0.910
+A3_bend_plane_sheet_p7.5         70     2.71    5.6  0.818      3.4      6.4 0.971   3.1   74.9   209 sheet5mm=0.911
+A3_flat_plane_sheet_p5           85     3.51    7.1  0.685      4.2      8.7 0.948   3.5   82.7   203 sheet5mm=0.798
+wall time 214 s

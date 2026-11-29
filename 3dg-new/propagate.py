@@ -55,6 +55,8 @@ class TrackConfig:
     sigma_logs: float = 0.1     # prior on log sizes
     sigma_k: float = 10.0       # 1/m, prior on curvature
     lam_prior: float = 1.0
+    extrap: float = 0.0         # B2: start a frame from constant-velocity extrapolation of the two previous frames
+                                #     (centres 2mu1 - mu2, rotations R1 (R2^T R1)); 0 = copy the previous frame
     fit: Config = field(default_factory=Config)
 
 
@@ -125,6 +127,26 @@ def fit_frame(X_np, P_init, P_ref, links, cfg, EPS):
     return tuple(t.detach() for t in P), {k: float(v) / len(X) for k, v in T.items()}
 
 
+@torch.no_grad()
+def extrapolate(P1, P2, a):
+    """Constant-velocity guess for the next frame from the last two (P1 newer). a scales the step (1 = full)."""
+    mu = P1[0] + a * (P1[0] - P2[0])
+    R1, R2 = G.rot6d_to_matrix(P1[1]), G.rot6d_to_matrix(P2[1])
+    dR = R1 @ R2.transpose(1, 2)                                   # world-frame rotation from frame 2 to frame 1
+    if a != 1.0:                                                   # scale the rotation angle by a (axis-angle)
+        ang = torch.arccos(torch.clamp((dR.diagonal(dim1=1, dim2=2).sum(-1) - 1) / 2, -1, 1))
+        w = torch.stack([dR[:, 2, 1] - dR[:, 1, 2], dR[:, 0, 2] - dR[:, 2, 0], dR[:, 1, 0] - dR[:, 0, 1]], -1)
+        axis = w / (2 * torch.sin(ang)[:, None] + 1e-9)
+        K = torch.zeros_like(dR)
+        K[:, 0, 1], K[:, 0, 2], K[:, 1, 2] = -axis[:, 2], axis[:, 1], -axis[:, 0]
+        K = K - K.transpose(1, 2)
+        th = (a * ang)[:, None, None]
+        dR = torch.eye(3, device=dR.device) + torch.sin(th) * K + (1 - torch.cos(th)) * K @ K
+    R = dR @ R1
+    d6 = torch.cat([R[:, :, 0], R[:, :, 1]], -1)
+    return (mu, d6) + tuple(P1[2:])
+
+
 def propagate(Xs, P_ref, ref_frame, cfg=None, log=print):
     """Xs: list of (n_t,3) arrays. P_ref: Gaussians fitted on frame ref_frame. Returns list of per-frame Gaussian sets."""
     cfg = cfg or TrackConfig()
@@ -139,7 +161,11 @@ def propagate(Xs, P_ref, ref_frame, cfg=None, log=print):
     info = {}
     for t in order:
         prev = t - 1 if t > ref_frame else t + 1
-        Ps[t], info[t] = fit_frame(Xs[t], Ps[prev], P_ref, links, cfg, EPS)
+        prev2 = prev - 1 if t > ref_frame else prev + 1
+        init = Ps[prev]
+        if cfg.extrap > 0 and 0 <= prev2 < len(Xs) and Ps[prev2] is not None:
+            init = extrapolate(Ps[prev], Ps[prev2], cfg.extrap)
+        Ps[t], info[t] = fit_frame(Xs[t], init, P_ref, links, cfg, EPS)
         with torch.no_grad():
             lr = links.residuals(Ps[t][0], G.rot6d_to_matrix(Ps[t][1]))
         info[t]["link_res_mm"] = float(1000 * lr.median())

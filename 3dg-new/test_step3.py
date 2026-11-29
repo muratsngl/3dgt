@@ -29,6 +29,8 @@ ap.add_argument("--out", default="runs/B")
 ap.add_argument("--threads", type=int, default=8)
 ap.add_argument("--set", nargs="*", default=[])
 ap.add_argument("--gif", action="store_true")
+ap.add_argument("--glob", action="store_true", help="step 6: global refinement of all frames together")
+ap.add_argument("--gset", nargs="*", default=[], help="GlobalConfig fields")
 args = ap.parse_args()
 torch.set_num_threads(args.threads)
 here = os.path.dirname(os.path.abspath(__file__))
@@ -58,12 +60,23 @@ for kv in args.set:
         setattr(cfg.fit, k[4:], type(getattr(cfg.fit, k[4:]))(v))
     else:
         setattr(cfg, k, type(getattr(cfg, k))(v))
+cfg.fit.thin_rel = tuple(cfg.fit.thin_rel) if isinstance(cfg.fit.thin_rel, list) else cfg.fit.thin_rel
 log(f"fit {args.fit}: m={len(P_ref[0])}, ref={ref}, bend={bend}; {cfg}")
 
 t0 = time.time()
 Ps, info = propagate(seq["X"], P_ref, ref, cfg, log)
 secs = time.time() - t0
 log(f"propagation: {secs:.0f} s")
+if args.glob:
+    from global_refine import GlobalConfig, refine
+    gcfg = GlobalConfig()
+    for kv in args.gset:
+        k, v = kv.split("=")
+        setattr(gcfg, k, type(getattr(gcfg, k))(v))
+    log(f"{gcfg}")
+    t1 = time.time()
+    Ps = refine(seq["X"], Ps, P_ref, cfg, gcfg, log)
+    secs += time.time() - t1
 
 # ------------------------------------------------------------------ correspondence scores
 from scipy.spatial import cKDTree

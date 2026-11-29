@@ -2,30 +2,30 @@ reference frame 15, 3000 points; config: Config(delta0=0.005, h=0.01, s0=0.003, 
 round  0: m=  1 | per point: explain=  2.201 stick_out=13.047 thin=303.910 cover= 0.729 | within 3 sigma=0.704 median thinnest size=52.3 mm | 1s
           tried 1 splits, accepted 1; best gains [123623]
 round  1: m=  2 | per point: explain= 11.625 stick_out= 4.333 thin=15.333 cover= 5.066 | within 3 sigma=0.282 median thinnest size=13.7 mm | 1s
-          tried 2 splits, accepted 2; best gains [27139, 13922]
-round  2: m=  4 | per point: explain=  6.312 stick_out= 3.421 thin= 6.671 cover= 2.088 | within 3 sigma=0.331 median thinnest size=9.5 mm | 2s
-          tried 4 splits, accepted 4; best gains [9332, 8647, 6217, 3637]
-round  3: m=  8 | per point: explain=  2.569 stick_out= 2.357 thin= 3.094 cover= 0.750 | within 3 sigma=0.472 median thinnest size=7.9 mm | 3s
-          tried 8 splits, accepted 8; best gains [8268, 3239, 1448, 1439, 1415, 1076]
-round  4: m= 16 | per point: explain=  0.367 stick_out= 1.410 thin= 1.301 cover= 0.221 | within 3 sigma=0.672 median thinnest size=6.2 mm | 6s
-          tried 16 splits, accepted 13; best gains [3308, 1419, 434, 393, 370, 357]
-round  5: m= 29 | per point: explain= -0.791 stick_out= 0.928 thin= 0.533 cover= 0.097 | within 3 sigma=0.766 median thinnest size=4.9 mm | 10s
-          tried 29 splits, accepted 17; best gains [653, 200, 158, 95, 87, 72]
-round  6: m= 46 | per point: explain= -1.648 stick_out= 0.692 thin= 0.231 cover= 0.024 | within 3 sigma=0.890 median thinnest size=4.1 mm | 18s
-          tried 43 splits, accepted 11; best gains [487, 140, 133, 37, 37, 25]
-round  7: m= 57 | per point: explain= -2.021 stick_out= 0.562 thin= 0.138 cover= 0.013 | within 3 sigma=0.917 median thinnest size=4.1 mm | 30s
-          tried 48 splits, accepted 6; best gains [100, 75, 63, 18, 14, 3]
-round  8: m= 63 | per point: explain= -2.161 stick_out= 0.511 thin= 0.119 cover= 0.012 | within 3 sigma=0.920 median thinnest size=3.9 mm | 44s
-          tried 45 splits, accepted 1; best gains [106, -4, -5, -27, -29, -33]
-round  9: m= 64 | per point: explain= -2.193 stick_out= 0.487 thin= 0.117 cover= 0.012 | within 3 sigma=0.923 median thinnest size=4.0 mm | 56s
-          tried 41 splits, accepted 0; best gains [-6, -27, -28, -32, -35, -35]
-stopped: no split pays off at m=64
+          tried 2 splits, accepted 2; best gains [27154, 13922]
+round  2: m=  4 | per point: explain=  6.299 stick_out= 3.429 thin= 6.673 cover= 2.083 | within 3 sigma=0.333 median thinnest size=9.5 mm | 2s
+          tried 4 splits, accepted 4; best gains [9257, 8568, 6158, 3829]
+round  3: m=  8 | per point: explain=  2.596 stick_out= 2.331 thin= 3.097 cover= 0.768 | within 3 sigma=0.477 median thinnest size=7.9 mm | 4s
+          tried 8 splits, accepted 8; best gains [8102, 2474, 1705, 1322, 1049, 1035]
+round  4: m= 16 | per point: explain=  0.678 stick_out= 1.705 thin= 1.401 cover= 0.253 | within 3 sigma=0.643 median thinnest size=6.1 mm | 7s
+          tried 16 splits, accepted 11; best gains [6308, 1835, 931, 901, 317, 305]
+round  5: m= 27 | per point: explain= -0.680 stick_out= 0.962 thin= 0.642 cover= 0.117 | within 3 sigma=0.763 median thinnest size=5.1 mm | 14s
+          tried 27 splits, accepted 18; best gains [454, 381, 314, 246, 182, 148]
+round  6: m= 45 | per point: explain= -1.494 stick_out= 0.727 thin= 0.302 cover= 0.043 | within 3 sigma=0.848 median thinnest size=4.5 mm | 24s
+          tried 40 splits, accepted 14; best gains [273, 148, 143, 127, 115, 87]
+round  7: m= 59 | per point: explain= -2.001 stick_out= 0.580 thin= 0.176 cover= 0.015 | within 3 sigma=0.900 median thinnest size=4.1 mm | 38s
+          tried 40 splits, accepted 5; best gains [63, 30, 5, 5, 1, -14]
+round  8: m= 64 | per point: explain= -2.177 stick_out= 0.516 thin= 0.148 cover= 0.014 | within 3 sigma=0.904 median thinnest size=4.0 mm | 52s
+          tried 45 splits, accepted 1; best gains [127, -7, -18, -22, -24, -28]
+round  9: m= 65 | per point: explain= -2.266 stick_out= 0.475 thin= 0.142 cover= 0.013 | within 3 sigma=0.912 median thinnest size=4.0 mm | 68s
+          tried 41 splits, accepted 0; best gains [-14, -15, -16, -19, -20, -23]
+stopped: no split pays off at m=65
 
 === step 2 result (ground truth used for scoring only) ===
-Gaussians: 64   stopped because: no split pays off   time: 56 s
-on the patch: point distance to its Gaussian's middle sheet mean = 4.3 mm, median = 3.7 mm, p90 = 8.8 mm, max = 21.1 mm   (noise alone: about 2.4 mm mean)
-coverage: within 3 sigma of assigned Gaussian = 0.923, of any Gaussian = 0.931
-(background) surface-only: samples within 5 mm of true surface = 0.413; distance mean = 10.1 mm, p90 = 24.6 mm, max = 101.6 mm
-thinness: smallest size median = 4.0 mm, p90 = 4.4 mm, share <= 4 mm = 0.55; largest size median = 116.0 mm
-assignment: points whose nearest centre differs from their most likely Gaussian = 0.555
-saved step2_gaussians.npz, step2_fit.png, step2_log.txt in /Users/Academy/Documents/3DGS-Temporal/3dg-new
+Gaussians: 65   stopped because: no split pays off   time: 68 s
+on the patch: point distance to its Gaussian's middle sheet mean = 4.5 mm, median = 3.8 mm, p90 = 9.3 mm, max = 24.7 mm   (noise alone: about 2.4 mm mean)
+coverage: within 3 sigma of assigned Gaussian = 0.912, of any Gaussian = 0.917
+(background) surface-only: samples within 5 mm of true surface = 0.423; distance mean = 9.3 mm, p90 = 21.5 mm, max = 132.8 mm
+thinness: smallest size median = 4.0 mm, p90 = 4.6 mm, share <= 4 mm = 0.54; largest size median = 99.9 mm
+assignment: points whose nearest centre differs from their most likely Gaussian = 0.521
+saved step2_gaussians.npz, step2_fit.png, step2_log.txt in C:\Users\Meddah\Desktop\3DGTemporal\3dg-new
