@@ -41,6 +41,8 @@ Status: **open** = not addressed yet, **watch** = check when the relevant step r
 | R.2 | **Data rescaled to the capsule point spacing (13.2 mm)** before the method, predictions scaled back. Uses the input points only. | All length constants were tuned on the capsules; ANIM is 2.2× finer. Without it the horse fit had 47 Gaussians and missed the lower legs. | If a dataset has very uneven density. | watch |
 | R.3 | **Propagation along the pose graph (MST of step 1's Chamfer matrix)** instead of time order. | Gallop legs move more per frame than their thickness; similar poses one cycle apart are closer than consecutive frames (horse: 8.1 vs 15.1e-3). Horse msL2 60.7 → 30.8. Neutral on the capsules. | Non-periodic sequences (AMA). | watch |
 | R.4 | **Our pair draw** uses numpy default_rng(0) (theirs: unseeded np.random). Same distribution, different pairs. | ± a little on every number. | — | accepted |
+| R.5 | **ANIM mean = the 3 gallops** (cat is validation, the collapses are a separate stress test). Read from a summary of the paper; the released loader lists all six sequences together. | If Table 1 did include the collapses, our comparable R4 mean would be 27.2 / 1.47 / 91.8, not 22.3 / 1.13 / 93.7. | Check the PDF. | open |
+| R.6 | **The reference frame differs between R5 variants and R4** (it depends on the input points), which mixes a second change into each comparison. | Elephant: 17 with 10k points, 28 with 2500 (first R5 attempt). | If R5 differences are small. | watch |
 
 ## Method-level (from the design discussion)
 

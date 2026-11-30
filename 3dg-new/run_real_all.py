@@ -22,7 +22,7 @@ MEAN_OVER = {"anim": ["horse_gallop", "camel_gallop", "elephant_gallop"],
 THEIRS = {"anim": (11.93, 0.30, 98.10), "ama": (57.12, 1.55, 82.29)}
 
 
-def main(dset, tag, extra, par=4):
+def main(dset, tag, extra, par=2):
     seqs = SETS[dset]
     t0 = time.time()
     running, done = [], []

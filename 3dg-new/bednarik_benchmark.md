@@ -23,6 +23,10 @@ OUR 35.60 / 0.36 / 89.73; DFAUST OUR 18.38 / 0.35 / 96.75; AMA unaligned 49.59 /
 **Targets to beat (best of both versions):** ANIM 11.93 / 0.30 / 98.10; AMA 57.12 / 1.55 / 82.29 (AMAa 35.60 / 0.36 / 89.73);
 DFAUST 18.38 / 0.35 / 96.75.
 
+**Stress test (horse_collapse, camel_collapse), reported separately in the ICCV text:** OUR 21.54 / 0.96 / 94.52
+(nrICP 47.50 / 3.32 / 82.48; AtlasNet 53.08 / 3.98 / 79.93). From a page summary, **verify against the PDF**.
+The collapses are not part of ANIM's Table 1 mean; note that their loader's `sequences_all` lists all six together.
+
 ## Metric definitions — the released code differs from the paper formulas
 
 - Paper: msL2 = mean **squared** distance; mr = (1/N²)ΣΣ 1[‖q_l−q_k‖² < ‖f(p_k)−q_k‖²]; mAUC = area under PCK in [0, 0.02].

@@ -60,6 +60,9 @@ class TrackConfig:
                                 #     of the frame-to-frame Chamfer matrix (step 1's matrix), so every frame starts from its
                                 #     most similar solved frame (one gallop cycle away instead of the previous frame).
                                 #     Only the START of each frame changes; correspondence stays direct i -> j.
+    lam_still: float = 0.0      # R6: tangential stillness: displacement of a centre ALONG its own sheet, away from where the
+    sigma_still: float = 0.01   #     frame started, costs lam_still x (n/m) |t|^2 / (2 sigma_still^2). The data fixes the
+                                #     normal direction well and the tangential one poorly (sliding on smooth regions).
     multistart: int = 1         # R5: solve each frame from this many of its most similar solved frames, keep the lowest energy
     extrap: float = 0.0         # B2: start a frame from constant-velocity extrapolation of the two previous frames
                                 #     (centres 2mu1 - mu2, rotations R1 (R2^T R1)); 0 = copy the previous frame
@@ -160,6 +163,8 @@ def fit_frame(X_np, P_init, P_ref, links, cfg, EPS):
     opt = torch.optim.Adam(groups)
     n_over_m = len(X) / len(P[0])
     n_anneal = int(cfg.anneal_frac * cfg.steps)
+    mu0 = P_init[0].detach().clone()
+    n0 = G.rot6d_to_matrix(P_init[1].detach())[:, :, 0]                 # starting normals (axis 0)
     for it in range(cfg.steps):
         f = min(it / max(n_anneal, 1), 1.0)
         tau = cfg.tau0 * (1 - f) ** 2 if it < n_anneal else 0.0
@@ -167,6 +172,10 @@ def fit_frame(X_np, P_init, P_ref, links, cfg, EPS):
         opt.zero_grad()
         T = frame_energy(X, P, P_ref, links, cfg, EPS, ref, tau, c_rob, n_over_m)
         E = FG.total_b(T, cfg.fit) + T["place"] + T["turn"] + T["prior"]
+        if cfg.lam_still > 0:
+            dmu = P[0] - mu0
+            tang = dmu - (dmu * n0).sum(-1, keepdim=True) * n0
+            E = E + cfg.lam_still * n_over_m * (tang ** 2).sum() / (2 * cfg.sigma_still ** 2)
         E.backward()
         opt.step()
     with torch.no_grad():

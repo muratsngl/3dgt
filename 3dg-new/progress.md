@@ -7,6 +7,30 @@ Capsule figure, reference frame 15, 3000 points, 3 mm noise unless stated. "in5m
 
 ---
 
+## 2026-11-30 · R5 restarted; R4 logged; stress-test target added
+
+R5's first attempt (2026-11-29 13:45, four jobs in parallel) was stopped for low system memory after about a minute:
+no results. Rerun from scratch with `run_queue.py` (two jobs at a time, waits for 8 GB free). `run_real_all.py` also
+defaults to two jobs now.
+
+**R4 (2026-11-29): all ANIM sequences**, R3 settings, 2500 input points per frame.
+
+| sequence | m | msL2 ↓ | rank ↓ | mAUC ↑ |
+|---|---|---|---|---|
+| horse gallop | 91 | 15.45 | 0.49 | 96.69 |
+| camel gallop | 82 | 27.83 | 1.95 | 92.11 |
+| elephant gallop | 91 | 23.72 | 0.96 | 92.44 |
+| **mean, 3 gallops** (Bednarik 11.93 / 0.30 / 98.10) | | **22.33** | **1.13** | **93.74** |
+| horse collapse | 85 | 38.58 | 2.23 | 87.21 |
+| camel collapse | 78 | 30.30 | 1.73 | 90.74 |
+| **mean, 2 collapses** (Bednarik stress test 21.54 / 0.96 / 94.52) | | **34.44** | **1.98** | **88.98** |
+| cat walk (their validation) | 97 | 26.25 | 1.59 | 91.59 |
+
+We are behind on both sets. Their ICCV text has ANIM = cat, horse, camel, elephant, with the two collapses as a separate
+stress test, so the 3-gallop mean is the one to compare with Table 1. The stress-test target was missing from our notes.
+
+---
+
 ## 2026-11-29 · R1–R3: first real data, horse gallop, Bednarik protocol (runs/real)
 
 `run_real.py`: 2500 input points per frame drawn from the 10k samples (as their loader), step 1 → GPU fit →
